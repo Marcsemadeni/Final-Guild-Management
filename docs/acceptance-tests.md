@@ -20,8 +20,8 @@ Numbers match the original proposal (Part 2).
 
 - [ ] AT-1
 - [ ] AT-2
-- [ ] AT-3
-- [ ] AT-4
+- [x] AT-3 (verified in the UI)
+- [x] AT-4 (verified in the UI)
 - [ ] AT-5
 - [ ] AT-6
 - [ ] AT-7

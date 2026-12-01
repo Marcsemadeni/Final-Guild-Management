@@ -14,6 +14,12 @@ Final project for Frontend (Fall 2026).
 | `docs/`             | Project spec, split by topic (see map below)                  |
 | `docs/archive/`     | Original proposal `.docx`, the graded record. Do not edit.   |
 
+## Running the app
+
+Two terminals: `npm run dev` in `server/` (API on :3000), then `npm run dev` in
+`Guild Management/` (app on :5173). Vite proxies `/api` to the API, so the browser
+only talks to :5173.
+
 ## Commands (frontend, run inside `Guild Management/`)
 
 - `npm run dev`: start the dev server

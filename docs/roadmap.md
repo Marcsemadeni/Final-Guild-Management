@@ -6,20 +6,21 @@ charted or filtered.
 
 ## Development order
 
-- [ ] **1. Project setup:** React + TS + Tailwind frontend; Express + TS backend connected
+- [x] **1. Project setup:** React + TS + Tailwind frontend; Express + TS backend connected
       to PostgreSQL; database tables from [data-model.md](data-model.md); shared TS types;
       the fetch helper.
       - [x] Frontend: Vite + React + TS, Tailwind, React Router, TanStack Query (`QueryClientProvider`)
-      - [ ] Backend, database, shared types, fetch helper
+      - [x] Backend, database (course server), shared types, fetch helper, Vite `/api` proxy
 - [ ] **2. Authentication:** register, login, logout, `/api/auth/me` on the backend; Login
       and Register pages, `AuthContext`, `ProtectedRoute` on the frontend.
       Every other feature depends on this. → [features/auth.md](features/auth.md)
 - [x] **3. App layout and routing:** all routes from [routes.md](routes.md), `AppLayout`
       with nav bar, Not Found page, placeholder pages. (`ProtectedRoute` wrapping is added in step 2.)
-- [ ] **4. Groups:** create, view, edit, disband; Groups page, `GroupCard`, Group Detail.
+- [x] **4. Groups:** create, view, edit, disband; Groups page, `GroupCard`, Group Detail.
       → [features/groups.md](features/groups.md)
-- [ ] **5. Adventurers:** recruit, edit, dismiss; `AdventurerForm`, `ConfirmDialog`,
+- [x] **5. Adventurers:** recruit, edit, dismiss; `AdventurerForm`, `ConfirmDialog`,
       `AdventurerTable`, All Adventurers, Adventurer Profile. → [features/adventurers.md](features/adventurers.md)
+      (Built against the seeded demo guild. Auth, step 2, comes next.)
 - [ ] **6. Quests:** post and edit ordinary and epic quests, add and check off stages;
       Quest Board tabs, `QuestCard`, Quest Detail. → [features/quests.md](features/quests.md)
 - [ ] **7. Quest results:** `RecordResultsForm` and the results endpoint; record and edit ratings.

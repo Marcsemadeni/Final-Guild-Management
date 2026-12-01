@@ -5,4 +5,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // Forward API calls to the Express server (server/, `npm run dev`).
+    // The browser sees one origin, so cookies work and no CORS setup is needed.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
+  },
 })

@@ -1,0 +1,117 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import AdventurerFormDialog from '../components/AdventurerForm'
+import AdventurerTable from '../components/AdventurerTable'
+import GroupFormDialog from '../components/GroupForm'
+import Button from '../components/ui/Button'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
+import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
+import { useToast } from '../context/toastContext'
+import { useAdventurers } from '../hooks/useAdventurers'
+import { useDisbandGroup, useGroup } from '../hooks/useGroups'
+import { isNotFound } from '../lib/api'
+import { errorMessage } from '../lib/formErrors'
+import NotFoundPage from './NotFoundPage'
+
+type OpenDialog = 'recruit' | 'edit' | 'disband' | null
+
+export default function GroupDetailPage() {
+  const { groupId = '' } = useParams()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const group = useGroup(groupId)
+  const roster = useAdventurers({ groupId })
+  const disband = useDisbandGroup(groupId)
+  const [dialog, setDialog] = useState<OpenDialog>(null)
+
+  if (group.isPending) return <LoadingState label="Loading group…" />
+  if (isNotFound(group.error)) return <NotFoundPage />
+  if (group.isError) return <ErrorState message={group.error.message} onRetry={() => group.refetch()} />
+
+  const g = group.data
+  const closeDialog = () => setDialog(null)
+  const recruitButton = <Button onClick={() => setDialog('recruit')}>Recruit Adventurer</Button>
+
+  const confirmDisband = async () => {
+    try {
+      await disband.mutateAsync()
+      const moved = g.memberCount === 1 ? '1 member moved' : `${g.memberCount} members moved`
+      toast.success(`${g.name} disbanded. ${moved} to Unassigned.`)
+      navigate('/groups')
+    } catch (error) {
+      toast.error(errorMessage(error))
+      closeDialog()
+    }
+  }
+
+  return (
+    <section>
+      <Link to="/groups" className="text-sm text-leather hover:underline">
+        ← Back to Groups
+      </Link>
+
+      <div className="mt-3 overflow-hidden rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
+        <div className="h-3" style={{ backgroundColor: g.bannerColor }} aria-hidden="true" />
+        <div className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-leather">{g.name}</h1>
+            {g.description && <p className="mt-1 max-w-prose text-ink-muted">{g.description}</p>}
+            <dl className="mt-4 flex flex-wrap gap-6">
+              <div>
+                <dt className="text-xs text-ink-muted">Members</dt>
+                <dd className="text-2xl font-bold">{g.memberCount}</dd>
+              </div>
+              <div title="Available once quest results are recorded">
+                <dt className="text-xs text-ink-muted">Avg Score</dt>
+                <dd className="text-2xl font-bold">—</dd>
+              </div>
+              <div title="Available once quests have ended">
+                <dt className="text-xs text-ink-muted">Completion</dt>
+                <dd className="text-2xl font-bold">—</dd>
+              </div>
+            </dl>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {recruitButton}
+            <Button variant="secondary" onClick={() => setDialog('edit')}>
+              Edit Group
+            </Button>
+            <Button variant="danger" onClick={() => setDialog('disband')}>
+              Disband
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <h2 className="mt-8 mb-3 text-2xl font-bold text-leather">Roster</h2>
+      {roster.isPending ? (
+        <LoadingState label="Loading roster…" />
+      ) : roster.isError ? (
+        <ErrorState message={roster.error.message} onRetry={() => roster.refetch()} />
+      ) : roster.data.length === 0 ? (
+        <EmptyState message="No adventurers in this group yet." action={recruitButton} />
+      ) : (
+        <AdventurerTable adventurers={roster.data} showGroup={false} />
+      )}
+
+      <AdventurerFormDialog open={dialog === 'recruit'} onClose={closeDialog} defaultGroupId={g.id} />
+      <GroupFormDialog open={dialog === 'edit'} onClose={closeDialog} group={g} />
+      <ConfirmDialog
+        open={dialog === 'disband'}
+        title={`Disband ${g.name}?`}
+        confirmLabel="Disband Group"
+        pendingText="Disbanding…"
+        pending={disband.isPending}
+        onConfirm={confirmDisband}
+        onCancel={closeDialog}
+      >
+        <p>
+          {g.memberCount === 0
+            ? 'This group has no members.'
+            : `Its ${g.memberCount === 1 ? 'member' : `${g.memberCount} members`} will move to the Unassigned list. Nobody is removed from the guild.`}
+        </p>
+        <p className="text-sm text-ink-muted">This can't be undone.</p>
+      </ConfirmDialog>
+    </section>
+  )
+}
