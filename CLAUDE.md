@@ -10,7 +10,7 @@ Final project for Frontend (Fall 2026).
 | Path                | What it is                                                    |
 | ------------------- | ------------------------------------------------------------- |
 | `Guild Management/` | React + TypeScript frontend (Vite)                            |
-| `server/`           | Express + TypeScript + PostgreSQL API (DB scripts so far)     |
+| `server/`           | Express + TypeScript + PostgreSQL API                         |
 | `docs/`             | Project spec, split by topic (see map below)                  |
 | `docs/archive/`     | Original proposal `.docx`, the graded record. Do not edit.   |
 
@@ -26,6 +26,7 @@ Config comes from `server/.env` (copy `.env.example`; standard `PG*` variables p
 `PGSSLMODE`). The database is the course's hosted PostgreSQL server (SSL required), and
 the database itself already exists. Never commit `.env` or print its values.
 
+- `npm run dev`: start the API with auto-reload at `http://localhost:3000/api`
 - `npm run db:setup`: apply `src/db/schema.sql`, then `src/db/seed.sql` (both idempotent)
 - `npm run db:migrate` / `npm run db:seed`: run just one of them
 - `npm run db:check`: test the connection and show row counts per table

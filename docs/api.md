@@ -23,6 +23,37 @@ bcrypt, JWT in HTTP-only cookies. Client details are in
 | PUT              | `/api/quests/:id/results`         | Record or update a quest's outcome and ratings         |
 | GET, PUT         | `/api/settings`                   | Load and save thresholds (and theme, if added)         |
 
+## Implemented response shapes
+
+Built so far: `/api/groups`, `/api/adventurers`, and `/api/health`. All JSON is camelCase.
+
+```ts
+// GET /api/groups, GET/POST/PUT /api/groups/:id
+type GroupResponse = Group & { memberCount: number }
+
+// GET /api/adventurers, GET/POST/PUT /api/adventurers/:id
+type AdventurerResponse = Adventurer & {
+  group: { id: string; name: string; bannerColor: string } | null // null = Unassigned
+}
+
+// Request bodies (POST and PUT take the same full object)
+type GroupInput = { name: string; description?: string; bannerColor: string } // "#rrggbb"
+type AdventurerInput = {
+  name: string; adventurerClass: string; level: number; // positive whole number
+  groupId: string | null; status: AdventurerStatus; notes?: string
+}
+
+// Any error
+type ErrorResponse = { message: string; fieldErrors?: Record<string, string[]> }
+```
+
+- `GET /api/adventurers` filters: `?groupId=<id>` or `?groupId=unassigned`, and `?status=<status>`.
+  The Performance filter comes with scoring.
+- Scores, completion percentages, and quest history get added to these responses in later
+  roadmap steps.
+- **Until login exists**, every request belongs to the seeded demo guild
+  (`server/src/auth/currentGuild.ts`). Every query already filters by guild.
+
 ## Rules
 
 - **Authentication:** everything except register and login checks the session cookie
