@@ -125,7 +125,19 @@ Guild master accounts (hashed passwords), guilds and their thresholds, groups, a
 and notes, quests, epic stages and completion state, and every quest result rating.
 Scores, averages, percentages, and at-risk flags are **not** saved.
 
-## Open question
+## Database schema decisions
+
+The SQL lives in `server/src/db/schema.sql` (snake_case columns; `QuestStage.order` is
+`position` because `order` is a SQL keyword).
+
+- **Default thresholds:** score 60, completion 50%. The proposal only says "sensible defaults".
+- **Disbanding a group** sets `adventurers.group_id` to NULL (Unassigned), as the proposal specifies.
+- **Quests of a disbanded group** also get `group_id` set to NULL, keeping quest history and
+  ratings. The proposal doesn't cover this, so revisit if needed. `Quest.groupId` is therefore
+  `string | null` in the database.
+- **Dismissing an adventurer** cascades to delete their `quest_results`, as the proposal specifies.
+
+## Open questions
 
 The proposal doesn't say how a quest's **participating adventurers** are chosen for
 `RecordResultsForm`. The default assumption is the assigned group's current members, but

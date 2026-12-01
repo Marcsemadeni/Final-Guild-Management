@@ -1,0 +1,23 @@
+{
+  "name": "guild-management-server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "db:check": "tsx src/db/scripts/check.ts",
+    "db:migrate": "tsx src/db/scripts/run-sql.ts schema.sql",
+    "db:seed": "tsx src/db/scripts/run-sql.ts seed.sql",
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:create-local": "tsx src/db/scripts/create.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

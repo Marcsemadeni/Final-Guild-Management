@@ -10,7 +10,7 @@ Final project for Frontend (Fall 2026).
 | Path                | What it is                                                    |
 | ------------------- | ------------------------------------------------------------- |
 | `Guild Management/` | React + TypeScript frontend (Vite)                            |
-| `server/`           | Express + TypeScript + PostgreSQL API (not created yet)       |
+| `server/`           | Express + TypeScript + PostgreSQL API (DB scripts so far)     |
 | `docs/`             | Project spec, split by topic (see map below)                  |
 | `docs/archive/`     | Original proposal `.docx`, the graded record. Do not edit.   |
 
@@ -19,6 +19,18 @@ Final project for Frontend (Fall 2026).
 - `npm run dev`: start the dev server
 - `npm run build`: type-check and build
 - `npm run lint`: ESLint
+
+## Commands (backend, run inside `server/`)
+
+Config comes from `server/.env` (copy `.env.example`; standard `PG*` variables plus
+`PGSSLMODE`). The database is the course's hosted PostgreSQL server (SSL required), and
+the database itself already exists. Never commit `.env` or print its values.
+
+- `npm run db:setup`: apply `src/db/schema.sql`, then `src/db/seed.sql` (both idempotent)
+- `npm run db:migrate` / `npm run db:seed`: run just one of them
+- `npm run db:check`: test the connection and show row counts per table
+- `npm run db:create-local`: only for a local PostgreSQL install, creates the database
+- `npm run typecheck`
 
 ## Stack
 
