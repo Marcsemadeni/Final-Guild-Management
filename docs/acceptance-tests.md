@@ -26,7 +26,7 @@ Numbers match the original proposal (Part 2).
 - [ ] AT-6
 - [ ] AT-7
 - [ ] AT-8
-- [ ] AT-9
+- [x] AT-9 (verified in the UI)
 - [ ] AT-10
 
 Also run through all four flows in [workflows.md](workflows.md).

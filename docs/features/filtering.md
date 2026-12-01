@@ -18,6 +18,9 @@
 - Filters are stored **in the URL** (`useSearchParams`), so a filtered view survives a refresh
   and the dashboard's At Risk panel can link directly to a pre-filtered list.
 
+**Status:** Group and Status filters are built. URL params are `?group=<id|unassigned>&status=<status>`,
+and unrecognized values are ignored. The Performance filter waits on scoring.
+
 > The proposal doesn't define the boundary between "Average" and "High". Decide on it
 > when implementing and record the rule here.
 

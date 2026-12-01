@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { adventurerKeys, groupKeys } from '../lib/queryKeys'
 import type { AdventurerFilters, AdventurerInput, AdventurerResponse } from '../types'
@@ -11,10 +11,14 @@ function toQueryString(filters: AdventurerFilters) {
   return query ? `?${query}` : ''
 }
 
-export function useAdventurers(filters: AdventurerFilters = {}) {
+export function useAdventurers(filters: AdventurerFilters = {}, options: { keepPreviousWhileLoading?: boolean } = {}) {
   return useQuery({
     queryKey: adventurerKeys.list(filters),
     queryFn: () => api.get<AdventurerResponse[]>(`/adventurers${toQueryString(filters)}`),
+    // For filter changes: keep showing the previous rows while the new ones load,
+    // instead of flashing a spinner. Off by default so a different group's roster
+    // never shows the last group's members.
+    placeholderData: options.keepPreviousWhileLoading ? keepPreviousData : undefined,
   })
 }
 

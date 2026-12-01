@@ -20,6 +20,8 @@ interface FormDialogProps {
 
 /** A Modal for forms that confirms before throwing away unsaved input. */
 export default function FormDialog({ open, title, onClose, children }: FormDialogProps) {
+  // Forms report this from a layout effect, so it's current before the next key press
+  // (e.g. a fast Escape right after typing) is handled.
   const [dirty, setDirty] = useState(false)
   const [confirmingDiscard, setConfirmingDiscard] = useState(false)
 

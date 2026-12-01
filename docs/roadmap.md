@@ -30,6 +30,9 @@ charted or filtered.
       At Risk panel. → [features/at-risk.md](features/at-risk.md)
 - [ ] **10. Filtering:** `FilterBar` on All Adventurers and Quest Board, filters in the URL.
       → [features/filtering.md](features/filtering.md)
+      - [x] All Adventurers: Group + Status filters, URL params (`?group=&status=`), count, Clear Filters
+      - [ ] Performance filter (needs step 8 scoring)
+      - [ ] Quest Board filters (needs step 6 quests)
 - [ ] **11. Dashboard and visualizations:** `StatCard`s and the three charts.
       → [features/dashboard.md](features/dashboard.md)
 - [ ] **12. Feedback and responsiveness pass:** loading states, empty states, Toasts, and

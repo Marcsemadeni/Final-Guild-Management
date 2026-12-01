@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { useToast } from '../context/toastContext'
@@ -87,7 +87,8 @@ function AdventurerFormFields({
   })
 
   const { onDirtyChange } = controls
-  useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
+  // Layout effect: report before the next key press (e.g. Escape) is handled.
+  useLayoutEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange])
 
   const onSubmit = handleSubmit(async (values) => {
     try {
