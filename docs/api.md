@@ -26,7 +26,7 @@ bcrypt, JWT in HTTP-only cookies. Client details are in
 ## Implemented response shapes
 
 Built so far: `/api/auth/*`, `/api/groups`, `/api/adventurers`, `/api/quests` (including
-results), and `/api/health`. All JSON is camelCase.
+results), `/api/settings`, `/api/dashboard` (no chart data yet), and `/api/health`. All JSON is camelCase.
 
 ```ts
 // GET /api/groups, GET/POST/PUT /api/groups/:id
@@ -36,6 +36,8 @@ type GroupResponse = Group & {
   ordinaryCompletion: number | null    // completed ÷ ended, %; null if none ended
   epicCompletion: number | null
   overallCompletion: number | null
+  isAtRisk: boolean
+  atRiskReasons: ("score" | "completion")[] // avg below scoreThreshold / overall below completionThreshold
 }
 
 // GET /api/adventurers, GET/POST/PUT /api/adventurers/:id
@@ -43,6 +45,7 @@ type AdventurerResponse = Adventurer & {
   group: { id: string; name: string; bannerColor: string } | null // null = Unassigned
   performanceScore: number | null      // epic ratings count double; null = "No quests yet"
   ratedQuestCount: number
+  isAtRisk: boolean                    // score below scoreThreshold; never if Retired or unscored
 }
 // GET/POST/PUT /api/adventurers/:id also include, newest first:
 //   questHistory: { questId, title, type, status, completedAt, rating }[]
@@ -77,6 +80,23 @@ type QuestInput = {
 type RecordResultsInput = {
   outcome: "Completed" | "Failed"
   ratings: { adventurerId: string; rating: number }[] // 0–100 whole numbers, at least one
+}
+
+// GET /api/settings, PUT /api/settings (body and response are the same)
+type Thresholds = { scoreThreshold: number; completionThreshold: number } // whole numbers 0–100
+
+// GET /api/dashboard
+type DashboardResponse = {
+  thresholds: Thresholds
+  summary: {
+    adventurerCount: number; groupCount: number
+    guildCompletion: number | null     // completed ÷ ended across the guild
+    atRiskAdventurerCount: number; atRiskGroupCount: number
+  }
+  atRisk: {
+    adventurers: { id; name; adventurerClass; status; group; performanceScore }[] // lowest first
+    groups: { id; name; bannerColor; averageScore; overallCompletion; atRiskReasons }[]
+  }
 }
 
 // Any error

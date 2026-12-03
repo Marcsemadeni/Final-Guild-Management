@@ -4,8 +4,10 @@ import { requireAuth } from './auth/session.js'
 import { apiNotFound, errorHandler } from './http/errorHandler.js'
 import { adventurersRouter } from './routes/adventurers.js'
 import { authRouter } from './routes/auth.js'
+import { dashboardRouter } from './routes/dashboard.js'
 import { groupsRouter } from './routes/groups.js'
 import { questsRouter } from './routes/quests.js'
+import { settingsRouter } from './routes/settings.js'
 
 export const app = express()
 
@@ -27,6 +29,8 @@ api.use(requireAuth)
 api.use('/groups', groupsRouter)
 api.use('/adventurers', adventurersRouter)
 api.use('/quests', questsRouter)
+api.use('/settings', settingsRouter)
+api.use('/dashboard', dashboardRouter)
 api.use(apiNotFound)
 
 app.use('/api', api)

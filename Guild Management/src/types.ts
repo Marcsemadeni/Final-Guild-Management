@@ -23,7 +23,12 @@ export interface GroupResponse extends Group {
   ordinaryCompletion: number | null
   epicCompletion: number | null
   overallCompletion: number | null
+  /** Below the minimum score and/or minimum completion (Settings → Warning Signs) */
+  isAtRisk: boolean
+  atRiskReasons: GroupRiskReason[]
 }
+
+export type GroupRiskReason = 'score' | 'completion'
 
 export interface GroupInput {
   name: string
@@ -56,6 +61,8 @@ export interface AdventurerResponse extends Adventurer {
   /** Weighted average rating (epic counts double); null = "No quests yet" */
   performanceScore: number | null
   ratedQuestCount: number
+  /** Score below the minimum. Never true without a score, or for Retired adventurers. */
+  isAtRisk: boolean
 }
 
 /** One rated quest on an adventurer's profile. */
@@ -204,4 +211,46 @@ export interface QuestFilters {
   type?: QuestType
   groupId?: string
   status?: QuestStatus
+}
+
+// Warning Signs (docs/features/at-risk.md)
+
+/** GET/PUT /api/settings */
+export interface Thresholds {
+  /** Minimum performance score, for adventurers and group averages (0–100) */
+  scoreThreshold: number
+  /** Minimum quest completion %, for groups (0–100) */
+  completionThreshold: number
+}
+
+/** GET /api/dashboard. Chart data is added with roadmap step 11. */
+export interface DashboardResponse {
+  thresholds: Thresholds
+  summary: {
+    adventurerCount: number
+    groupCount: number
+    /** Guild-wide completed ÷ ended quests; null when none have ended */
+    guildCompletion: number | null
+    atRiskAdventurerCount: number
+    atRiskGroupCount: number
+  }
+  atRisk: {
+    /** Lowest score first */
+    adventurers: {
+      id: string
+      name: string
+      adventurerClass: string
+      status: AdventurerStatus
+      group: GroupSummary | null
+      performanceScore: number
+    }[]
+    groups: {
+      id: string
+      name: string
+      bannerColor: string
+      averageScore: number | null
+      overallCompletion: number | null
+      atRiskReasons: GroupRiskReason[]
+    }[]
+  }
 }

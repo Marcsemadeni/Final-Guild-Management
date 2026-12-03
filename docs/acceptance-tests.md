@@ -25,7 +25,7 @@ Numbers match the original proposal (Part 2).
 - [x] AT-5 (verified in the UI: group card average updated after recording results; also an API check)
 - [x] AT-6 (unit test + API check: ordinary 60 + epic 90 = 80)
 - [x] AT-7 (unit test + API check: 3 of 4 ended quests = 75%)
-- [ ] AT-8
+- [x] AT-8 (verified in the UI: at 70, Dorran 57, Gorrim 61, Kestrel 67 and Oswin 68 are flagged; at 60, only Dorran)
 - [x] AT-9 (verified in the UI)
 - [x] AT-10 (verified in the UI)
 

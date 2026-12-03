@@ -90,3 +90,43 @@ export function completionStats(quests: QuestCompletionInput[], today: string): 
     overallCompletion: completionPercent(quests, today),
   }
 }
+
+// At-risk rules (docs/features/at-risk.md). Something exactly at the threshold is not at risk.
+
+export interface Thresholds {
+  /** Minimum performance score, for adventurers and group averages (0–100) */
+  scoreThreshold: number
+  /** Minimum quest completion %, for groups (0–100) */
+  completionThreshold: number
+}
+
+/**
+ * An adventurer is at risk when their score is below the minimum. Adventurers with no
+ * score yet are never at risk, and neither are Retired adventurers (they no longer go on
+ * quests and are already left out of group averages).
+ */
+export function isAdventurerAtRisk(
+  adventurer: { status: string; score: number | null },
+  thresholds: Thresholds,
+): boolean {
+  return adventurer.status !== 'Retired' && adventurer.score !== null && adventurer.score < thresholds.scoreThreshold
+}
+
+export type GroupRiskReason = 'score' | 'completion'
+
+/**
+ * Why a group is at risk: its average score is below the minimum score, and/or its overall
+ * completion % is below the minimum completion. Empty when it isn't at risk. Missing
+ * numbers (no scores, no ended quests) never make a group at risk.
+ */
+export function groupRiskReasons(
+  group: { averageScore: number | null; overallCompletion: number | null },
+  thresholds: Thresholds,
+): GroupRiskReason[] {
+  const reasons: GroupRiskReason[] = []
+  if (group.averageScore !== null && group.averageScore < thresholds.scoreThreshold) reasons.push('score')
+  if (group.overallCompletion !== null && group.overallCompletion < thresholds.completionThreshold) {
+    reasons.push('completion')
+  }
+  return reasons
+}

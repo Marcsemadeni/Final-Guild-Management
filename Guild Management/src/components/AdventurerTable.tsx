@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { ADVENTURER_RISK_TEXT } from '../lib/format'
 import type { AdventurerResponse } from '../types'
+import AtRiskBadge from './ui/AtRiskBadge'
 import StatusBadge from './ui/StatusBadge'
 
 type SortKey = 'name' | 'group' | 'adventurerClass' | 'level' | 'status' | 'score'
@@ -105,7 +107,12 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
                 {a.performanceScore === null ? (
                   <span className="text-ink-muted">No quests yet</span>
                 ) : (
-                  <span className="font-semibold tabular-nums">{a.performanceScore}</span>
+                  <span className="inline-flex items-center justify-end gap-2">
+                    {a.isAtRisk && <AtRiskBadge reason={ADVENTURER_RISK_TEXT} />}
+                    <span className={`font-semibold tabular-nums ${a.isAtRisk ? 'text-at-risk' : ''}`}>
+                      {a.performanceScore}
+                    </span>
+                  </span>
                 )}
               </td>
             </tr>

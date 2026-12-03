@@ -11,6 +11,8 @@ import { useToast } from '../context/toastContext'
 import { useAdventurer, useDismissAdventurer, useUpdateAdventurer } from '../hooks/useAdventurers'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
+import { ADVENTURER_RISK_TEXT } from '../lib/format'
+import AtRiskBadge from '../components/ui/AtRiskBadge'
 import type { AdventurerDetailResponse, AdventurerResponse } from '../types'
 import NotFoundPage from './NotFoundPage'
 
@@ -55,6 +57,7 @@ export default function AdventurerProfilePage() {
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold text-leather">{a.name}</h1>
               <StatusBadge status={a.status} />
+              {a.isAtRisk && <AtRiskBadge reason={ADVENTURER_RISK_TEXT} />}
             </div>
             <p className="mt-1 text-ink-muted">
               Level {a.level} {a.adventurerClass}

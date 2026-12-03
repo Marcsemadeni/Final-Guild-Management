@@ -32,3 +32,7 @@ export const questKeys = {
 export const dashboardKeys = {
   all: ['dashboard'] as const,
 }
+
+export const settingsKeys = {
+  all: ['settings'] as const,
+}

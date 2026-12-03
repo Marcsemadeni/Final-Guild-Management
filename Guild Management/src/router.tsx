@@ -9,10 +9,10 @@ import GroupDetailPage from './pages/GroupDetailPage'
 import GroupsPage from './pages/GroupsPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import QuestBoardPage from './pages/QuestBoardPage'
 import QuestDetailPage from './pages/QuestDetailPage'
 import RegisterPage from './pages/RegisterPage'
+import SettingsPage from './pages/SettingsPage'
 
 // Route table: docs/routes.md
 // Login/Register are guest-only; everything else requires a logged-in guild master.
@@ -38,7 +38,7 @@ export const router = createBrowserRouter([
           { path: '/adventurers/:adventurerId', element: <AdventurerProfilePage /> },
           { path: '/quests', element: <QuestBoardPage /> },
           { path: '/quests/:questId', element: <QuestDetailPage /> },
-          { path: '/settings', element: <PlaceholderPage title="Settings" /> },
+          { path: '/settings', element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

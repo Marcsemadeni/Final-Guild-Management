@@ -2,7 +2,14 @@
 // Run with: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { adventurerScore, completionPercent, completionStats, groupAverageScore } from './scoring.js'
+import {
+  adventurerScore,
+  completionPercent,
+  completionStats,
+  groupAverageScore,
+  groupRiskReasons,
+  isAdventurerAtRisk,
+} from './scoring.js'
 
 const TODAY = '2026-12-03'
 
@@ -172,5 +179,55 @@ describe('completionStats', () => {
       epicCompletion: null,
       overallCompletion: 100,
     })
+  })
+})
+
+describe('isAdventurerAtRisk', () => {
+  const at = (scoreThreshold: number) => ({ scoreThreshold, completionThreshold: 50 })
+
+  it('AT-8: score 65 is at risk with a minimum of 70, and not with a minimum of 60', () => {
+    assert.equal(isAdventurerAtRisk({ status: 'Active', score: 65 }, at(70)), true)
+    assert.equal(isAdventurerAtRisk({ status: 'Active', score: 65 }, at(60)), false)
+  })
+
+  it('a score exactly at the threshold is not at risk', () => {
+    assert.equal(isAdventurerAtRisk({ status: 'Active', score: 60 }, at(60)), false)
+  })
+
+  it('an adventurer with no score is never at risk', () => {
+    assert.equal(isAdventurerAtRisk({ status: 'Active', score: null }, at(100)), false)
+  })
+
+  it('a Retired adventurer is never at risk', () => {
+    assert.equal(isAdventurerAtRisk({ status: 'Retired', score: 10 }, at(60)), false)
+  })
+
+  it('Injured and Resting adventurers can be at risk', () => {
+    assert.equal(isAdventurerAtRisk({ status: 'Injured', score: 10 }, at(60)), true)
+    assert.equal(isAdventurerAtRisk({ status: 'Resting', score: 10 }, at(60)), true)
+  })
+})
+
+describe('groupRiskReasons', () => {
+  const thresholds = { scoreThreshold: 60, completionThreshold: 50 }
+
+  it('flags a low average score', () => {
+    assert.deepEqual(groupRiskReasons({ averageScore: 55, overallCompletion: 80 }, thresholds), ['score'])
+  })
+
+  it('flags low completion', () => {
+    assert.deepEqual(groupRiskReasons({ averageScore: 75, overallCompletion: 33 }, thresholds), ['completion'])
+  })
+
+  it('can flag both', () => {
+    assert.deepEqual(groupRiskReasons({ averageScore: 40, overallCompletion: 20 }, thresholds), ['score', 'completion'])
+  })
+
+  it('is not at risk at exactly the thresholds', () => {
+    assert.deepEqual(groupRiskReasons({ averageScore: 60, overallCompletion: 50 }, thresholds), [])
+  })
+
+  it('missing numbers never make a group at risk', () => {
+    assert.deepEqual(groupRiskReasons({ averageScore: null, overallCompletion: null }, thresholds), [])
   })
 })

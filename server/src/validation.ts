@@ -120,3 +120,16 @@ export const resultsInput = z.object({
       message: 'Each adventurer can only be rated once',
     }),
 })
+
+// Warning Signs (docs/features/at-risk.md#validation)
+const threshold = (label: string) =>
+  z
+    .number({ error: `${label} is required` })
+    .int(`${label} must be a whole number`)
+    .min(0, `${label} can't be negative`)
+    .max(100, `${label} can't be over 100`)
+
+export const settingsInput = z.object({
+  scoreThreshold: threshold('Minimum performance score'),
+  completionThreshold: threshold('Minimum completion'),
+})

@@ -25,7 +25,7 @@ charted or filtered.
 - [x] **7. Quest results:** `RecordResultsForm` and the results endpoint; record and edit ratings.
 - [x] **8. Calculations:** scores, group averages, completion percentages on the backend;
       display on cards, rosters, profiles. → [features/scoring.md](features/scoring.md)
-- [ ] **9. At-risk thresholds:** Settings page, saved thresholds, At Risk badges, dashboard
+- [x] **9. At-risk thresholds:** Settings page, saved thresholds, At Risk badges, dashboard
       At Risk panel. → [features/at-risk.md](features/at-risk.md)
 - [ ] **10. Filtering:** `FilterBar` on All Adventurers and Quest Board, filters in the URL.
       → [features/filtering.md](features/filtering.md)

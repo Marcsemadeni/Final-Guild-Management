@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
-import { formatPercent } from '../lib/format'
+import { formatPercent, groupRiskText } from '../lib/format'
 import type { GroupResponse } from '../types'
+import AtRiskBadge from './ui/AtRiskBadge'
 
 /** One group on the Groups grid. All numbers are calculated by the backend. */
 export default function GroupCard({ group }: { group: GroupResponse }) {
@@ -11,7 +12,10 @@ export default function GroupCard({ group }: { group: GroupResponse }) {
     >
       <div className="h-3" style={{ backgroundColor: group.bannerColor }} aria-hidden="true" />
       <div className="p-4">
-        <h2 className="text-xl font-bold text-leather group-hover:underline">{group.name}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-xl font-bold text-leather group-hover:underline">{group.name}</h2>
+          {group.isAtRisk && <AtRiskBadge reason={groupRiskText(group.atRiskReasons)} />}
+        </div>
         {group.description && <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{group.description}</p>}
 
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">

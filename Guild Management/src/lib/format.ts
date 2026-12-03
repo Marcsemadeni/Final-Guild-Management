@@ -10,3 +10,12 @@ export function formatScore(score: number | null): string {
 export function formatPercent(percent: number | null): string {
   return percent === null ? '—' : `${percent}%`
 }
+
+/** Plain-language reason a group is at risk, for the badge tooltip and the At Risk panel. */
+export function groupRiskText(reasons: readonly ('score' | 'completion')[]): string {
+  const parts = reasons.map((r) => (r === 'score' ? 'average score below the minimum' : 'quest completion below the minimum'))
+  const text = parts.join(' and ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+export const ADVENTURER_RISK_TEXT = 'Performance score below the minimum'

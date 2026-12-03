@@ -14,7 +14,8 @@ import { useDisbandGroup, useGroup } from '../hooks/useGroups'
 import { useQuests } from '../hooks/useQuests'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
-import { formatPercent } from '../lib/format'
+import { formatPercent, groupRiskText } from '../lib/format'
+import AtRiskBadge from '../components/ui/AtRiskBadge'
 import NotFoundPage from './NotFoundPage'
 
 type OpenDialog = 'recruit' | 'edit' | 'disband' | 'quest' | null
@@ -60,8 +61,12 @@ export default function GroupDetailPage() {
         <div className="h-3" style={{ backgroundColor: g.bannerColor }} aria-hidden="true" />
         <div className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-leather">{g.name}</h1>
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-3xl font-bold text-leather">{g.name}</h1>
+              {g.isAtRisk && <AtRiskBadge reason={groupRiskText(g.atRiskReasons)} />}
+            </div>
             {g.description && <p className="mt-1 max-w-prose text-ink-muted">{g.description}</p>}
+            {g.isAtRisk && <p className="mt-1 text-sm text-at-risk">{groupRiskText(g.atRiskReasons)}.</p>}
             <dl className="mt-4 flex flex-wrap gap-6">
               <div>
                 <dt className="text-xs text-ink-muted">Members</dt>
