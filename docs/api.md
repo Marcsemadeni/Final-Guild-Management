@@ -25,7 +25,8 @@ bcrypt, JWT in HTTP-only cookies. Client details are in
 
 ## Implemented response shapes
 
-Built so far: `/api/groups`, `/api/adventurers`, and `/api/health`. All JSON is camelCase.
+Built so far: `/api/auth/*`, `/api/groups`, `/api/adventurers`, `/api/quests` (not yet the
+results endpoint), and `/api/health`. All JSON is camelCase.
 
 ```ts
 // GET /api/groups, GET/POST/PUT /api/groups/:id
@@ -43,16 +44,46 @@ type AdventurerInput = {
   groupId: string | null; status: AdventurerStatus; notes?: string
 }
 
+// GET /api/quests, GET/POST/PUT /api/quests/:id, PATCH /api/quests/:id/stages/:stageId
+type QuestResponse = Omit<Quest, "groupId"> & {
+  groupId: string | null                // null if the group was disbanded
+  dueDate: string                       // "YYYY-MM-DD"
+  createdAt: string
+  group: { id: string; name: string; bannerColor: string } | null
+  stages: { id: string; title: string; order: number; isComplete: boolean }[] // [] for ordinary
+  stagesCompleted: number; stageCount: number
+  stageProgress: number | null          // % of stages checked; null with no stages
+  isOverdue: boolean                    // past due and not Completed/Failed
+}
+type QuestInput = {
+  title: string; description?: string; type: QuestType; difficulty: Difficulty
+  dueDate: string; groupId: string      // group is required
+  status?: "Not Started" | "In Progress" // Completed/Failed come from recording results
+  stages?: { id?: string; title: string }[] // epic: at least one; ordinary: ignored
+}
+// PATCH body: { isComplete: boolean }
+
 // Any error
 type ErrorResponse = { message: string; fieldErrors?: Record<string, string[]> }
 ```
 
 - `GET /api/adventurers` filters: `?groupId=<id>` or `?groupId=unassigned`, and `?status=<status>`.
   The Performance filter comes with scoring.
+- `GET /api/quests` filters: `?type=Ordinary|Epic`, `?groupId=<id>`, `?status=<status>`.
+- `PUT /api/quests/:id` replaces the stage list: stages sent with an `id` keep their checked
+  state, new ones start unchecked, missing ones are deleted. A Completed/Failed quest keeps its
+  status. Checking a stage on a Not Started quest moves it to In Progress.
 - Scores, completion percentages, and quest history get added to these responses in later
   roadmap steps.
-- **Until login exists**, every request belongs to the seeded demo guild
-  (`server/src/auth/currentGuild.ts`). Every query already filters by guild.
+- Auth endpoints (`server/src/routes/auth.ts`): register takes
+  `{ guildName, displayName, email, password }` (password 8+ characters), login takes
+  `{ email, password }`. Both set the `guild_session` HTTP-only cookie (JWT, 7 days) and,
+  like `GET /api/auth/me`, return
+  `{ guildMaster: { id, displayName, email }, guild: { id, name, scoreThreshold, completionThreshold } }`.
+  A taken email is a 400 with `fieldErrors.email`; a wrong email or password is a 401.
+  Logout returns 204.
+- `requireAuth` (`server/src/auth/session.ts`) reads the cookie and sets the guild every
+  query is scoped to.
 
 ## Rules
 

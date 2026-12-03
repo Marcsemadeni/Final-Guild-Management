@@ -7,7 +7,7 @@ if (existsSync(envPath)) {
   process.loadEnvFile(envPath)
 }
 
-const required = ['PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE'] as const
+const required = ['PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE', 'JWT_SECRET'] as const
 
 const missing = required.filter((name) => !process.env[name])
 if (missing.length > 0) {
@@ -31,4 +31,11 @@ export const env = {
   PGPASSWORD: process.env.PGPASSWORD!,
   PGDATABASE: process.env.PGDATABASE!,
   PGSSLMODE: sslMode,
+  JWT_SECRET: process.env.JWT_SECRET!,
+  isProduction: process.env.NODE_ENV === 'production',
+}
+
+if (env.JWT_SECRET === 'replace-with-a-long-random-string' || env.JWT_SECRET.length < 32) {
+  console.error('JWT_SECRET must be a long random string (32+ characters). See server/.env.example.')
+  process.exit(1)
 }

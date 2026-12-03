@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { useAuth } from '../context/authContext'
+import { useToast } from '../context/toastContext'
+import { useLogout } from '../hooks/useAuthMutations'
+import { errorMessage } from '../lib/formErrors'
 
 const navLinks = [
   { to: '/dashboard', label: 'Dashboard' },
@@ -18,13 +22,24 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 
 export default function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user } = useAuth()
+  const logout = useLogout()
+  const toast = useToast()
+
+  // On success the session is cleared and ProtectedRoute redirects to Login.
+  const leave = () => logout.mutate(undefined, { onError: (error) => toast.error(errorMessage(error)) })
 
   return (
     <div className="min-h-screen">
       <header className="bg-leather text-parchment shadow-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <Link to="/dashboard" className="font-heading text-xl font-bold">
-            Guild Hall
+          <Link to="/dashboard" className="min-w-0 font-heading">
+            <span className="block truncate text-xl font-bold">{user?.guild.name ?? 'Guild Hall'}</span>
+            {user && (
+              <span className="hidden truncate text-xs text-parchment/80 sm:block">
+                Guild master: {user.guildMaster.displayName}
+              </span>
+            )}
           </Link>
 
           <nav className="hidden md:block" aria-label="Main">
@@ -40,13 +55,14 @@ export default function AppLayout() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {/* TODO (roadmap step 2): call logout from AuthContext */}
-            <Link
-              to="/login"
-              className="rounded border border-parchment/60 px-3 py-1.5 text-sm hover:bg-parchment hover:text-leather"
+            <button
+              type="button"
+              onClick={leave}
+              disabled={logout.isPending}
+              className="shrink-0 rounded border border-parchment/60 px-3 py-1.5 text-sm hover:bg-parchment hover:text-leather disabled:opacity-60"
             >
-              Leave the Guild Hall
-            </Link>
+              {logout.isPending ? 'Leaving…' : 'Leave the Guild Hall'}
+            </button>
             <button
               type="button"
               className="rounded px-2 py-1.5 md:hidden"

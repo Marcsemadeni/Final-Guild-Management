@@ -11,7 +11,7 @@ charted or filtered.
       the fetch helper.
       - [x] Frontend: Vite + React + TS, Tailwind, React Router, TanStack Query (`QueryClientProvider`)
       - [x] Backend, database (course server), shared types, fetch helper, Vite `/api` proxy
-- [ ] **2. Authentication:** register, login, logout, `/api/auth/me` on the backend; Login
+- [x] **2. Authentication:** register, login, logout, `/api/auth/me` on the backend; Login
       and Register pages, `AuthContext`, `ProtectedRoute` on the frontend.
       Every other feature depends on this. → [features/auth.md](features/auth.md)
 - [x] **3. App layout and routing:** all routes from [routes.md](routes.md), `AppLayout`
@@ -20,8 +20,7 @@ charted or filtered.
       → [features/groups.md](features/groups.md)
 - [x] **5. Adventurers:** recruit, edit, dismiss; `AdventurerForm`, `ConfirmDialog`,
       `AdventurerTable`, All Adventurers, Adventurer Profile. → [features/adventurers.md](features/adventurers.md)
-      (Built against the seeded demo guild. Auth, step 2, comes next.)
-- [ ] **6. Quests:** post and edit ordinary and epic quests, add and check off stages;
+- [x] **6. Quests:** post and edit ordinary and epic quests, add and check off stages;
       Quest Board tabs, `QuestCard`, Quest Detail. → [features/quests.md](features/quests.md)
 - [ ] **7. Quest results:** `RecordResultsForm` and the results endpoint; record and edit ratings.
 - [ ] **8. Calculations:** scores, group averages, completion percentages on the backend;

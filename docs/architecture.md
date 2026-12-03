@@ -39,7 +39,7 @@ Three kinds of state, kept separate:
 | Kind         | Where                 | Examples                                                       |
 | ------------ | --------------------- | -------------------------------------------------------------- |
 | Server data  | TanStack Query cache  | Groups, adventurers, quests (single source of truth)           |
-| Local UI     | Component state       | Dialog open, active Quest Board tab, mobile menu open          |
+| Local UI     | Component state (or the URL) | Dialog open, mobile menu open. The active Quest Board tab and filters live in the URL so Back returns to them. |
 | App-wide     | Context               | `AuthContext` (current guild master, login/logout), `ToastContext`, `ThemeContext` (only if theming is added) |
 
 ## Forms

@@ -18,8 +18,8 @@ Numbers match the original proposal (Part 2).
 
 ## Checklist
 
-- [ ] AT-1
-- [ ] AT-2
+- [x] AT-1 (verified in the UI)
+- [x] AT-2 (verified in the UI)
 - [x] AT-3 (verified in the UI)
 - [x] AT-4 (verified in the UI)
 - [ ] AT-5
@@ -27,6 +27,6 @@ Numbers match the original proposal (Part 2).
 - [ ] AT-7
 - [ ] AT-8
 - [x] AT-9 (verified in the UI)
-- [ ] AT-10
+- [x] AT-10 (verified in the UI)
 
 Also run through all four flows in [workflows.md](workflows.md).

@@ -29,7 +29,7 @@ only talks to :5173.
 ## Commands (backend, run inside `server/`)
 
 Config comes from `server/.env` (copy `.env.example`; standard `PG*` variables plus
-`PGSSLMODE`). The database is the course's hosted PostgreSQL server (SSL required), and
+`PGSSLMODE`, and `JWT_SECRET` for session cookies). The database is the course's hosted PostgreSQL server (SSL required), and
 the database itself already exists. Never commit `.env` or print its values.
 
 - `npm run dev`: start the API with auto-reload at `http://localhost:3000/api`
@@ -45,7 +45,7 @@ React + TypeScript, Tailwind CSS, React Router, TanStack Query, React Hook Form 
 Recharts. Backend: Express + TypeScript, PostgreSQL, bcrypt, JWT in HTTP-only cookies.
 Installed: Tailwind v4 (via `@tailwindcss/vite`, tokens in `src/index.css`), React Router
 v8 (`src/router.tsx`), TanStack Query v5 (`src/lib/queryClient.ts`, provider in `src/main.tsx`).
-Not yet: React Hook Form, Zod, Recharts, and the backend. Add them when a roadmap step needs them.
+React Hook Form + Zod for forms. Not yet: Recharts. Add it when a roadmap step needs it.
 
 ## Docs map: read only what your task needs
 

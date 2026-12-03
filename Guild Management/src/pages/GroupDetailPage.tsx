@@ -3,17 +3,20 @@ import { Link, useNavigate, useParams } from 'react-router'
 import AdventurerFormDialog from '../components/AdventurerForm'
 import AdventurerTable from '../components/AdventurerTable'
 import GroupFormDialog from '../components/GroupForm'
+import QuestCard from '../components/QuestCard'
+import QuestFormDialog from '../components/QuestForm'
 import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../context/toastContext'
 import { useAdventurers } from '../hooks/useAdventurers'
 import { useDisbandGroup, useGroup } from '../hooks/useGroups'
+import { useQuests } from '../hooks/useQuests'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
 import NotFoundPage from './NotFoundPage'
 
-type OpenDialog = 'recruit' | 'edit' | 'disband' | null
+type OpenDialog = 'recruit' | 'edit' | 'disband' | 'quest' | null
 
 export default function GroupDetailPage() {
   const { groupId = '' } = useParams()
@@ -21,6 +24,7 @@ export default function GroupDetailPage() {
   const toast = useToast()
   const group = useGroup(groupId)
   const roster = useAdventurers({ groupId })
+  const quests = useQuests({ groupId })
   const disband = useDisbandGroup(groupId)
   const [dialog, setDialog] = useState<OpenDialog>(null)
 
@@ -31,6 +35,7 @@ export default function GroupDetailPage() {
   const g = group.data
   const closeDialog = () => setDialog(null)
   const recruitButton = <Button onClick={() => setDialog('recruit')}>Recruit Adventurer</Button>
+  const postQuestButton = <Button onClick={() => setDialog('quest')}>Post Quest</Button>
 
   const confirmDisband = async () => {
     try {
@@ -94,6 +99,27 @@ export default function GroupDetailPage() {
         <AdventurerTable adventurers={roster.data} showGroup={false} />
       )}
 
+      <div className="mt-8 mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold text-leather">Quests</h2>
+        {quests.data && quests.data.length > 0 && postQuestButton}
+      </div>
+      {quests.isPending ? (
+        <LoadingState label="Loading quests…" />
+      ) : quests.isError ? (
+        <ErrorState message={quests.error.message} onRetry={() => quests.refetch()} />
+      ) : quests.data.length === 0 ? (
+        <EmptyState message="This group hasn't been sent on any quests yet." action={postQuestButton} />
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {quests.data.map((quest) => (
+            <li key={quest.id}>
+              <QuestCard quest={quest} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <QuestFormDialog open={dialog === 'quest'} onClose={closeDialog} defaultGroupId={g.id} />
       <AdventurerFormDialog open={dialog === 'recruit'} onClose={closeDialog} defaultGroupId={g.id} />
       <GroupFormDialog open={dialog === 'edit'} onClose={closeDialog} group={g} />
       <ConfirmDialog
