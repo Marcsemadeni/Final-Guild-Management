@@ -14,9 +14,15 @@ export interface Group {
   createdAt: string
 }
 
-/** GET /api/groups and /api/groups/:id */
+/** GET /api/groups and /api/groups/:id. Stats are calculated by the backend (docs/features/scoring.md). */
 export interface GroupResponse extends Group {
   memberCount: number
+  /** Average of non-retired members' scores; null when none are scored */
+  averageScore: number | null
+  /** Completed ÷ ended quests, as a %; null when none have ended */
+  ordinaryCompletion: number | null
+  epicCompletion: number | null
+  overallCompletion: number | null
 }
 
 export interface GroupInput {
@@ -47,6 +53,24 @@ export interface GroupSummary {
 /** GET /api/adventurers and /api/adventurers/:id */
 export interface AdventurerResponse extends Adventurer {
   group: GroupSummary | null
+  /** Weighted average rating (epic counts double); null = "No quests yet" */
+  performanceScore: number | null
+  ratedQuestCount: number
+}
+
+/** One rated quest on an adventurer's profile. */
+export interface QuestHistoryEntry {
+  questId: string
+  title: string
+  type: 'Ordinary' | 'Epic'
+  status: 'Not Started' | 'In Progress' | 'Completed' | 'Failed'
+  completedAt: string | null
+  rating: number
+}
+
+/** GET /api/adventurers/:id (and the PUT/POST responses): adds quest history, newest first. */
+export interface AdventurerDetailResponse extends AdventurerResponse {
+  questHistory: QuestHistoryEntry[]
 }
 
 export interface AdventurerInput {
@@ -143,6 +167,25 @@ export interface QuestResponse {
   stageProgress: number | null
   /** Past its due date and not yet Completed or Failed */
   isOverdue: boolean
+  /** Recorded ratings, by adventurer name. Empty until results are recorded. */
+  results: QuestResult[]
+}
+
+export interface QuestResult {
+  adventurerId: string
+  name: string
+  adventurerClass: string
+  /** 0–100 */
+  rating: number
+}
+
+export const QUEST_OUTCOMES = ['Completed', 'Failed'] as const
+export type QuestOutcome = (typeof QUEST_OUTCOMES)[number]
+
+/** PUT /api/quests/:id/results */
+export interface RecordResultsInput {
+  outcome: QuestOutcome
+  ratings: { adventurerId: string; rating: number }[]
 }
 
 export interface QuestInput {

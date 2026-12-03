@@ -97,3 +97,26 @@ export const questQuery = z.object({
 export const stageToggleInput = z.object({
   isComplete: z.boolean({ error: 'isComplete must be true or false' }),
 })
+
+// Recording results (docs/features/quests.md#recording-results)
+export const QUEST_OUTCOMES = ['Completed', 'Failed'] as const
+
+export const resultsInput = z.object({
+  outcome: z.enum(QUEST_OUTCOMES, { error: 'Choose Completed or Failed' }),
+  ratings: z
+    .array(
+      z.object({
+        adventurerId: z.guid('Invalid adventurer'),
+        rating: z
+          .number({ error: 'Rating must be a number' })
+          .int('Rating must be a whole number')
+          .min(0, 'Rating must be 0 or higher')
+          .max(100, 'Rating must be 100 or lower'),
+      }),
+    )
+    .min(1, 'Rate at least one adventurer who took part')
+    .max(200, 'Too many ratings')
+    .refine((ratings) => new Set(ratings.map((r) => r.adventurerId)).size === ratings.length, {
+      message: 'Each adventurer can only be rated once',
+    }),
+})

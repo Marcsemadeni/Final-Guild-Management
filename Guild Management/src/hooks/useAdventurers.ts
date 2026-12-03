@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
-import { adventurerKeys, groupKeys } from '../lib/queryKeys'
-import type { AdventurerFilters, AdventurerInput, AdventurerResponse } from '../types'
+import { adventurerKeys, dashboardKeys, groupKeys, questKeys } from '../lib/queryKeys'
+import type { AdventurerDetailResponse, AdventurerFilters, AdventurerInput, AdventurerResponse } from '../types'
 
 function toQueryString(filters: AdventurerFilters) {
   const params = new URLSearchParams()
@@ -25,17 +25,18 @@ export function useAdventurers(filters: AdventurerFilters = {}, options: { keepP
 export function useAdventurer(id: string) {
   return useQuery({
     queryKey: adventurerKeys.detail(id),
-    queryFn: () => api.get<AdventurerResponse>(`/adventurers/${id}`),
+    queryFn: () => api.get<AdventurerDetailResponse>(`/adventurers/${id}`),
   })
 }
 
 export function useRecruitAdventurer() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: AdventurerInput) => api.post<AdventurerResponse>('/adventurers', input),
+    mutationFn: (input: AdventurerInput) => api.post<AdventurerDetailResponse>('/adventurers', input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adventurerKeys.lists() })
       queryClient.invalidateQueries({ queryKey: groupKeys.all }) // member counts
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -43,11 +44,13 @@ export function useRecruitAdventurer() {
 export function useUpdateAdventurer(id: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (input: AdventurerInput) => api.put<AdventurerResponse>(`/adventurers/${id}`, input),
+    mutationFn: (input: AdventurerInput) => api.put<AdventurerDetailResponse>(`/adventurers/${id}`, input),
     onSuccess: (adventurer) => {
       queryClient.setQueryData(adventurerKeys.detail(id), adventurer)
       queryClient.invalidateQueries({ queryKey: adventurerKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: groupKeys.all }) // group may have changed
+      // Group, or status (Retired members leave group averages), may have changed.
+      queryClient.invalidateQueries({ queryKey: groupKeys.all })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }
@@ -60,7 +63,9 @@ export function useDismissAdventurer(id: string) {
       // The page navigates away. Drop the detail instead of refetching a 404.
       queryClient.removeQueries({ queryKey: adventurerKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: adventurerKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: groupKeys.all }) // member counts
+      queryClient.invalidateQueries({ queryKey: groupKeys.all }) // member counts, averages
+      queryClient.invalidateQueries({ queryKey: questKeys.all }) // their results were removed
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

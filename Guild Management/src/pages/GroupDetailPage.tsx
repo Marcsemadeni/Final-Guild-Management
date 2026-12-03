@@ -14,6 +14,7 @@ import { useDisbandGroup, useGroup } from '../hooks/useGroups'
 import { useQuests } from '../hooks/useQuests'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
+import { formatPercent } from '../lib/format'
 import NotFoundPage from './NotFoundPage'
 
 type OpenDialog = 'recruit' | 'edit' | 'disband' | 'quest' | null
@@ -66,13 +67,21 @@ export default function GroupDetailPage() {
                 <dt className="text-xs text-ink-muted">Members</dt>
                 <dd className="text-2xl font-bold">{g.memberCount}</dd>
               </div>
-              <div title="Available once quest results are recorded">
+              <div title={g.averageScore === null ? 'No member has been rated yet' : "Average of non-retired members' scores"}>
                 <dt className="text-xs text-ink-muted">Avg Score</dt>
-                <dd className="text-2xl font-bold">—</dd>
+                <dd className="text-2xl font-bold">{g.averageScore ?? '—'}</dd>
               </div>
-              <div title="Available once quests have ended">
+              <div title={g.overallCompletion === null ? 'No quests have ended yet' : 'Completed ÷ ended quests'}>
                 <dt className="text-xs text-ink-muted">Completion</dt>
-                <dd className="text-2xl font-bold">—</dd>
+                <dd className="text-2xl font-bold">{formatPercent(g.overallCompletion)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink-muted">Ordinary</dt>
+                <dd className="text-2xl font-bold">{formatPercent(g.ordinaryCompletion)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-ink-muted">★ Epic</dt>
+                <dd className="text-2xl font-bold">{formatPercent(g.epicCompletion)}</dd>
               </div>
             </dl>
           </div>

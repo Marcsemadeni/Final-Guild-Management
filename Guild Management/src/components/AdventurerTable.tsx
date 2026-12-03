@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import type { AdventurerResponse } from '../types'
 import StatusBadge from './ui/StatusBadge'
 
-type SortKey = 'name' | 'group' | 'adventurerClass' | 'level' | 'status'
+type SortKey = 'name' | 'group' | 'adventurerClass' | 'level' | 'status' | 'score'
 
 const sortValue: Record<SortKey, (a: AdventurerResponse) => string | number> = {
   name: (a) => a.name.toLowerCase(),
@@ -11,6 +11,7 @@ const sortValue: Record<SortKey, (a: AdventurerResponse) => string | number> = {
   adventurerClass: (a) => a.adventurerClass.toLowerCase(),
   level: (a) => a.level,
   status: (a) => a.status,
+  score: (a) => a.performanceScore ?? -1,
 }
 
 interface AdventurerTableProps {
@@ -27,7 +28,13 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
   const sorted = useMemo(() => {
     const value = sortValue[sort.key]
     const factor = sort.dir === 'asc' ? 1 : -1
-    return [...adventurers].sort((a, b) => (value(a) < value(b) ? -factor : value(a) > value(b) ? factor : 0))
+    return [...adventurers].sort((a, b) => {
+      // Unrated adventurers sort last whichever way scores are sorted.
+      if (sort.key === 'score' && (a.performanceScore === null) !== (b.performanceScore === null)) {
+        return a.performanceScore === null ? 1 : -1
+      }
+      return value(a) < value(b) ? -factor : value(a) > value(b) ? factor : 0
+    })
   }, [adventurers, sort])
 
   const toggleSort = (key: SortKey) =>
@@ -58,9 +65,7 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
             {header('adventurerClass', 'Class')}
             {header('level', 'Level', 'text-right')}
             {header('status', 'Status')}
-            <th scope="col" className="px-3 py-2">
-              Score
-            </th>
+            {header('score', 'Score', 'text-right')}
           </tr>
         </thead>
         <tbody className="divide-y divide-parchment-dark">
@@ -96,7 +101,13 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
               <td className="px-3 py-2">
                 <StatusBadge status={a.status} />
               </td>
-              <td className="px-3 py-2 text-ink-muted">No quests yet</td>
+              <td className="px-3 py-2 text-right">
+                {a.performanceScore === null ? (
+                  <span className="text-ink-muted">No quests yet</span>
+                ) : (
+                  <span className="font-semibold tabular-nums">{a.performanceScore}</span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { notFound, parseId } from '../http/errors.js'
+import { groupStatsFor, loadGroupStats } from '../stats/guildStats.js'
 import { groupInput } from '../validation.js'
 
 export const groupsRouter = Router()
@@ -19,7 +20,13 @@ const SELECT_GROUP = `
 async function findGroup(id: string, guildId: string) {
   const { rows } = await pool.query(`${SELECT_GROUP} WHERE g.id = $1 AND g.guild_id = $2`, [id, guildId])
   if (rows.length === 0) throw notFound('Group')
-  return rows[0]
+  return (await withStats(rows, guildId))[0]
+}
+
+/** Adds averageScore and completion percentages, calculated on request (docs/features/scoring.md). */
+async function withStats<T extends { id: string }>(groups: T[], guildId: string) {
+  const stats = await loadGroupStats(guildId)
+  return groups.map((group) => ({ ...group, ...groupStatsFor(stats, group.id) }))
 }
 
 // GET /api/groups: list groups with member counts
@@ -27,7 +34,7 @@ groupsRouter.get('/', async (_req, res) => {
   const { rows } = await pool.query(`${SELECT_GROUP} WHERE g.guild_id = $1 ORDER BY g.created_at, g.name`, [
     res.locals.guildId,
   ])
-  res.json(rows)
+  res.json(await withStats(rows, res.locals.guildId))
 })
 
 // POST /api/groups: form a new group

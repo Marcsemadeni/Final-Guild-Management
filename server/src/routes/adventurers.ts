@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { pool } from '../db/pool.js'
 import { HttpError, notFound, parseId } from '../http/errors.js'
+import { loadAdventurerStats, statsFor } from '../stats/guildStats.js'
 import { adventurerInput, adventurerQuery } from '../validation.js'
 
 export const adventurersRouter = Router()
@@ -23,10 +24,26 @@ const SELECT_ADVENTURER = `
   FROM adventurers a
   LEFT JOIN groups g ON g.id = a.group_id`
 
+/** One adventurer with their score and quest history (newest first), for the profile. */
 async function findAdventurer(id: string, guildId: string) {
   const { rows } = await pool.query(`${SELECT_ADVENTURER} WHERE a.id = $1 AND a.guild_id = $2`, [id, guildId])
   if (rows.length === 0) throw notFound('Adventurer')
-  return rows[0]
+  const [adventurer] = await withStats(rows, guildId)
+  const history = await pool.query(
+    `SELECT q.id AS "questId", q.title, q.type, q.status, q.completed_at AS "completedAt", qr.rating
+     FROM quest_results qr
+     JOIN quests q ON q.id = qr.quest_id
+     WHERE qr.adventurer_id = $1 AND q.guild_id = $2
+     ORDER BY q.completed_at DESC NULLS LAST, q.title`,
+    [id, guildId],
+  )
+  return { ...adventurer, questHistory: history.rows }
+}
+
+/** Adds performanceScore and ratedQuestCount, calculated on request (docs/features/scoring.md). */
+async function withStats<T extends { id: string }>(adventurers: T[], guildId: string) {
+  const stats = await loadAdventurerStats(guildId)
+  return adventurers.map((adventurer) => ({ ...adventurer, ...statsFor(stats, adventurer.id) }))
 }
 
 /** A groupId in the body must belong to the same guild. */
@@ -59,7 +76,7 @@ adventurersRouter.get('/', async (req, res) => {
     `${SELECT_ADVENTURER} WHERE ${conditions.join(' AND ')} ORDER BY a.name`,
     params,
   )
-  res.json(rows)
+  res.json(await withStats(rows, res.locals.guildId))
 })
 
 // POST /api/adventurers: recruit
@@ -74,7 +91,7 @@ adventurersRouter.post('/', async (req, res) => {
   res.status(201).json(await findAdventurer(rows[0].id, res.locals.guildId))
 })
 
-// GET /api/adventurers/:id: profile (quest history is added with quests, roadmap step 6+)
+// GET /api/adventurers/:id: profile, with score and quest history
 adventurersRouter.get('/:id', async (req, res) => {
   const id = parseId(req.params.id, 'Adventurer')
   res.json(await findAdventurer(id, res.locals.guildId))

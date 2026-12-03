@@ -9,6 +9,7 @@ so every page shows the same numbers and they can't fall out of sync.
 
 - The weighted average of the adventurer's quest ratings. **Epic ratings count double.**
 - No ratings yet → `null`, displayed as **"No quests yet"**, never 0 and never at-risk.
+- Rounded to a whole number.
 - Example: ordinary 60 + epic 90 → (60 + 90×2) / 3 = **80**.
 
 ## Group average performance score
@@ -16,6 +17,9 @@ so every page shows the same numbers and they can't fall out of sync.
 - The average of the group's **active members'** scores.
 - **Retired members are excluded** so they don't drag down a current group.
 - Members with no score (`null`) don't count toward the average.
+- **"Active members" means everyone except Retired**: Resting and Injured members still count.
+- Uses the same rounded whole-number scores shown on the roster, so the average always
+  matches what the guild master can check by hand.
   *(This follows from the rules above. The proposal doesn't state it outright.)*
 - Group with no scored active members → `null`.
 
@@ -37,6 +41,13 @@ so every page shows the same numbers and they can't fall out of sync.
 
 Group cards, rosters, profiles, the dashboard, and all visualizations. They update
 automatically whenever results are recorded or edited (via query invalidation).
+
+## Implementation
+
+- Pure functions in `server/src/stats/scoring.ts`, tested in `scoring.test.ts` (`npm test` in
+  `server/`). `server/src/stats/guildStats.ts` loads the data and applies them.
+- A quest has *ended* if it's Completed or Failed, or past its due date (overdue). A quest
+  completed early counts even before its due date.
 
 ## Testing approach
 

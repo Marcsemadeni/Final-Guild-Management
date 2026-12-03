@@ -12,7 +12,8 @@
     "db:seed": "tsx src/db/scripts/run-sql.ts seed.sql",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "db:create-local": "tsx src/db/scripts/create.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/**/*.test.ts"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

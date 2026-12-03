@@ -38,6 +38,7 @@ the database itself already exists. Never commit `.env` or print its values.
 - `npm run db:check`: test the connection and show row counts per table
 - `npm run db:create-local`: only for a local PostgreSQL install, creates the database
 - `npm run typecheck`
+- `npm test`: scoring unit tests (`src/stats/scoring.test.ts`)
 
 ## Stack
 

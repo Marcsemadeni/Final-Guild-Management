@@ -27,3 +27,8 @@ export const questKeys = {
   list: (filters: QuestFilters) => [...questKeys.lists(), filters] as const,
   detail: (id: string) => [...questKeys.all, 'detail', id] as const,
 }
+
+/** Dashboard summary (roadmap step 11). Invalidated now by anything that changes its numbers. */
+export const dashboardKeys = {
+  all: ['dashboard'] as const,
+}

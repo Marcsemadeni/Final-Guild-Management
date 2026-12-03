@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
+import { formatPercent } from '../lib/format'
 import type { GroupResponse } from '../types'
 
-/** One group on the Groups grid. Scores and completion arrive with quests (roadmap step 8). */
+/** One group on the Groups grid. All numbers are calculated by the backend. */
 export default function GroupCard({ group }: { group: GroupResponse }) {
   return (
     <Link
@@ -15,9 +16,22 @@ export default function GroupCard({ group }: { group: GroupResponse }) {
 
         <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
           <Stat label="Members" value={String(group.memberCount)} />
-          <Stat label="Avg Score" value="—" title="Available once quest results are recorded" />
-          <Stat label="Completion" value="—" title="Available once quests have ended" />
+          <Stat
+            label="Avg Score"
+            value={group.averageScore === null ? '—' : String(group.averageScore)}
+            title={group.averageScore === null ? 'No member has been rated yet' : 'Average of non-retired members\' scores'}
+          />
+          <Stat
+            label="Completion"
+            value={formatPercent(group.overallCompletion)}
+            title={group.overallCompletion === null ? 'No quests have ended yet' : 'Completed ÷ ended quests'}
+          />
         </dl>
+        <p className="mt-2 flex justify-center gap-3 text-xs text-ink-muted">
+          <span>Ordinary {formatPercent(group.ordinaryCompletion)}</span>
+          <span aria-hidden="true">·</span>
+          <span>★ Epic {formatPercent(group.epicCompletion)}</span>
+        </p>
       </div>
     </Link>
   )

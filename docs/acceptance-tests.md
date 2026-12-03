@@ -22,9 +22,9 @@ Numbers match the original proposal (Part 2).
 - [x] AT-2 (verified in the UI)
 - [x] AT-3 (verified in the UI)
 - [x] AT-4 (verified in the UI)
-- [ ] AT-5
-- [ ] AT-6
-- [ ] AT-7
+- [x] AT-5 (verified in the UI: group card average updated after recording results; also an API check)
+- [x] AT-6 (unit test + API check: ordinary 60 + epic 90 = 80)
+- [x] AT-7 (unit test + API check: 3 of 4 ended quests = 75%)
 - [ ] AT-8
 - [x] AT-9 (verified in the UI)
 - [x] AT-10 (verified in the UI)

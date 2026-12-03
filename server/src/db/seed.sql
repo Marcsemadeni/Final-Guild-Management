@@ -1,5 +1,5 @@
 -- Demo guild for development. Safe to re-run: fixed IDs + ON CONFLICT DO NOTHING.
--- Expected after seeding: 1 guild master, 1 guild, 3 groups, 10 adventurers, 4 quests, 7 stages.
+-- Expected after seeding: 1 guild master, 1 guild, 3 groups, 10 adventurers, 9 quests, 10 stages, 13 results.
 --
 -- Demo login: demo@guild.test / griffins123 (bcrypt hash below, 12 rounds).
 -- The DO UPDATE only replaces the old pre-login placeholder hash, never a changed password.
@@ -80,3 +80,59 @@ VALUES
   ('00000000-0000-4000-8000-000000003006', '00000000-0000-4000-8000-000000002004', 'Climb to the wyrm''s lair', 1, false),
   ('00000000-0000-4000-8000-000000003007', '00000000-0000-4000-8000-000000002004', 'Slay the wyrm', 2, false)
 ON CONFLICT (id) DO NOTHING;
+
+-- Finished quests with ratings (roadmap step 8), so the demo guild has scores, averages,
+-- completion percentages, and a score history. Dorran Marsh (57) starts below the default
+-- at-risk threshold of 60.
+INSERT INTO quests (id, guild_id, group_id, title, description, type, difficulty, due_date, status, completed_at)
+VALUES
+  ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000000010',
+   '00000000-0000-4000-8000-000000000101', 'Bandits at Hollow Ford',
+   'Break up the bandit camp preying on the river crossing.', 'Ordinary', 'Medium',
+   CURRENT_DATE - 20, 'Completed', now() - interval '21 days'),
+  ('00000000-0000-4000-8000-000000002006', '00000000-0000-4000-8000-000000000010',
+   '00000000-0000-4000-8000-000000000102', 'The Haunted Lighthouse',
+   'Lay the drowned keeper''s spirit to rest.', 'Ordinary', 'Hard',
+   CURRENT_DATE - 14, 'Completed', now() - interval '15 days'),
+  ('00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-000000000010',
+   '00000000-0000-4000-8000-000000000103', 'Lost Patrol of Greywood',
+   'Find the missing border patrol before the snows close the pass.', 'Ordinary', 'Medium',
+   CURRENT_DATE - 10, 'Failed', now() - interval '11 days'),
+  ('00000000-0000-4000-8000-000000002008', '00000000-0000-4000-8000-000000000010',
+   '00000000-0000-4000-8000-000000000101', 'Crown of the Barrow King',
+   'Recover the cursed crown from the barrow before it wakes its master.', 'Epic', 'Legendary',
+   CURRENT_DATE - 5, 'Completed', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000002009', '00000000-0000-4000-8000-000000000010',
+   '00000000-0000-4000-8000-000000000103', 'Goblin Toll Bridge',
+   'Persuade (or remove) the goblins charging tolls on the king''s road.', 'Ordinary', 'Easy',
+   CURRENT_DATE - 7, 'Completed', now() - interval '8 days')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO quest_stages (id, quest_id, title, position, is_complete)
+VALUES
+  ('00000000-0000-4000-8000-000000003008', '00000000-0000-4000-8000-000000002008', 'Open the sealed barrow', 0, true),
+  ('00000000-0000-4000-8000-000000003009', '00000000-0000-4000-8000-000000002008', 'Defeat the barrow wights', 1, true),
+  ('00000000-0000-4000-8000-000000003010', '00000000-0000-4000-8000-000000002008', 'Carry the crown to the temple', 2, true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO quest_results (quest_id, adventurer_id, rating)
+VALUES
+  -- Bandits at Hollow Ford (Iron Vanguard)
+  ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000001001', 82),
+  ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000001002', 76),
+  ('00000000-0000-4000-8000-000000002005', '00000000-0000-4000-8000-000000001003', 58),
+  -- The Haunted Lighthouse (Moonlit Circle)
+  ('00000000-0000-4000-8000-000000002006', '00000000-0000-4000-8000-000000001004', 91),
+  ('00000000-0000-4000-8000-000000002006', '00000000-0000-4000-8000-000000001005', 68),
+  ('00000000-0000-4000-8000-000000002006', '00000000-0000-4000-8000-000000001006', 74),
+  -- Lost Patrol of Greywood (Emberwatch, failed)
+  ('00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-000000001007', 55),
+  ('00000000-0000-4000-8000-000000002007', '00000000-0000-4000-8000-000000001008', 48),
+  -- Crown of the Barrow King (Iron Vanguard, epic: counts double)
+  ('00000000-0000-4000-8000-000000002008', '00000000-0000-4000-8000-000000001001', 88),
+  ('00000000-0000-4000-8000-000000002008', '00000000-0000-4000-8000-000000001002', 81),
+  ('00000000-0000-4000-8000-000000002008', '00000000-0000-4000-8000-000000001003', 62),
+  -- Goblin Toll Bridge (Emberwatch)
+  ('00000000-0000-4000-8000-000000002009', '00000000-0000-4000-8000-000000001007', 79),
+  ('00000000-0000-4000-8000-000000002009', '00000000-0000-4000-8000-000000001008', 66)
+ON CONFLICT (quest_id, adventurer_id) DO NOTHING;

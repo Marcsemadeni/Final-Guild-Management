@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import AdventurerFormDialog from '../components/AdventurerForm'
+import { EpicBadge, QuestStatusBadge } from '../components/QuestBadges'
 import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { inputClass } from '../components/ui/FormField'
@@ -10,7 +11,7 @@ import { useToast } from '../context/toastContext'
 import { useAdventurer, useDismissAdventurer, useUpdateAdventurer } from '../hooks/useAdventurers'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
-import type { AdventurerResponse } from '../types'
+import type { AdventurerDetailResponse, AdventurerResponse } from '../types'
 import NotFoundPage from './NotFoundPage'
 
 export default function AdventurerProfilePage() {
@@ -82,7 +83,16 @@ export default function AdventurerProfilePage() {
           </Detail>
           <Detail label="Class">{a.adventurerClass}</Detail>
           <Detail label="Performance Score">
-            <span className="text-ink-muted">No quests yet</span>
+            {a.performanceScore === null ? (
+              <span className="text-ink-muted">No quests yet</span>
+            ) : (
+              <span>
+                <span className="text-2xl font-bold">{a.performanceScore}</span>
+                <span className="ml-1 text-xs font-normal text-ink-muted">
+                  from {a.ratedQuestCount} {a.ratedQuestCount === 1 ? 'quest' : 'quests'}
+                </span>
+              </span>
+            )}
           </Detail>
           <Detail label="Recruited">{new Date(a.createdAt).toLocaleDateString()}</Detail>
         </dl>
@@ -91,7 +101,7 @@ export default function AdventurerProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div>
           <h2 className="mb-3 text-2xl font-bold text-leather">Quest History</h2>
-          <EmptyState message={`${a.name} hasn't been rated on any quests yet.`} />
+          <QuestHistory adventurer={a} />
         </div>
         {/* key resets the editor when saved notes change (e.g. after Edit) */}
         <NotesEditor key={a.notes} adventurer={a} />
@@ -172,6 +182,38 @@ function NotesEditor({ adventurer }: { adventurer: AdventurerResponse }) {
           Save Notes
         </Button>
       </div>
+    </div>
+  )
+}
+
+/** Every quest this adventurer was rated on, newest first. Epic ratings count double. */
+function QuestHistory({ adventurer }: { adventurer: AdventurerDetailResponse }) {
+  if (adventurer.questHistory.length === 0) {
+    return <EmptyState message={`${adventurer.name} hasn't been rated on any quests yet.`} />
+  }
+  return (
+    <div>
+      <ul className="divide-y divide-parchment-dark rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
+        {adventurer.questHistory.map((entry) => (
+          <li key={entry.questId} className="flex items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <Link to={`/quests/${entry.questId}`} className="font-medium text-leather hover:underline">
+                {entry.title}
+              </Link>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                {entry.type === 'Epic' && <EpicBadge />}
+                <QuestStatusBadge status={entry.status} />
+                {entry.completedAt && <span>{new Date(entry.completedAt).toLocaleDateString()}</span>}
+              </div>
+            </div>
+            <div className="shrink-0 text-right">
+              <span className="text-xl font-bold tabular-nums">{entry.rating}</span>
+              <span className="text-xs text-ink-muted">/100</span>
+              {entry.type === 'Epic' && <p className="text-xs text-ink-muted">counts ×2</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

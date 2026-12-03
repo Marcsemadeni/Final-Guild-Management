@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
-import { adventurerKeys, groupKeys } from '../lib/queryKeys'
+import { adventurerKeys, dashboardKeys, groupKeys, questKeys } from '../lib/queryKeys'
 import type { GroupInput, GroupResponse } from '../types'
 
 export function useGroups() {
@@ -46,8 +46,10 @@ export function useDisbandGroup(id: string) {
       // The page navigates away. Drop the detail instead of refetching a 404.
       queryClient.removeQueries({ queryKey: groupKeys.detail(id) })
       queryClient.invalidateQueries({ queryKey: groupKeys.list() })
-      // Members moved to Unassigned.
+      // Members moved to Unassigned, and the group's quests now have no group.
       queryClient.invalidateQueries({ queryKey: adventurerKeys.all })
+      queryClient.invalidateQueries({ queryKey: questKeys.all })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

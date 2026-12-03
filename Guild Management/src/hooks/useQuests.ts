@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
-import { groupKeys, questKeys } from '../lib/queryKeys'
-import type { QuestFilters, QuestInput, QuestResponse } from '../types'
+import { adventurerKeys, dashboardKeys, groupKeys, questKeys } from '../lib/queryKeys'
+import type { QuestFilters, QuestInput, QuestResponse, RecordResultsInput } from '../types'
 
 function toQueryString(filters: QuestFilters) {
   const params = new URLSearchParams()
@@ -97,6 +97,24 @@ export function useToggleStage(questId: string) {
       // still saving, wait for the last one so an older response can't undo a newer click.
       if (queryClient.isMutating({ mutationKey }) <= 1) queryClient.setQueryData(key, quest)
       invalidateQuestData(queryClient)
+    },
+  })
+}
+
+/**
+ * Record or edit a quest's results. One save changes numbers on many pages, so it
+ * refreshes quests, adventurers (scores, quest history), groups (averages, completion),
+ * and the dashboard together (docs/architecture.md#tanstack-query).
+ */
+export function useRecordResults(questId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: RecordResultsInput) => api.put<QuestResponse>(`/quests/${questId}/results`, input),
+    onSuccess: (quest) => {
+      queryClient.setQueryData(questKeys.detail(questId), quest)
+      invalidateQuestData(queryClient)
+      queryClient.invalidateQueries({ queryKey: adventurerKeys.all })
+      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
     },
   })
 }

@@ -42,6 +42,8 @@ status (Not Started, In Progress, Completed, Failed). See `Quest` in [data-model
 - Saving sets the quest status and `completedAt`, and updates each adventurer's score
   and the group's statistics.
 - Results can be edited later to fix mistakes or adjust a rating.
+- Participants: the assigned group's members (Retired excluded) plus anyone already rated on
+  the quest. Each has a "took part" checkbox, so members who stayed behind can be left out.
 - Validation: blank or out-of-range ratings are highlighted and block saving.
 - On save failure: error message, entered ratings stay in the form.
 - On success, invalidate quests, affected adventurers, groups, and dashboard queries

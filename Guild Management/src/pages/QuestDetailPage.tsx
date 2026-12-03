@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { DifficultyBadge, QuestBadges } from '../components/QuestBadges'
 import QuestFormDialog from '../components/QuestForm'
+import RecordResultsDialog from '../components/RecordResultsForm'
 import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import ProgressBar from '../components/ui/ProgressBar'
-import { ErrorState, LoadingState } from '../components/ui/States'
+import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useToast } from '../context/toastContext'
 import { useDeleteQuest, useQuest, useToggleStage } from '../hooks/useQuests'
 import { isNotFound } from '../lib/api'
@@ -14,7 +15,7 @@ import { errorMessage } from '../lib/formErrors'
 import type { QuestResponse } from '../types'
 import NotFoundPage from './NotFoundPage'
 
-type OpenDialog = 'edit' | 'delete' | null
+type OpenDialog = 'edit' | 'delete' | 'results' | null
 
 export default function QuestDetailPage() {
   const { questId = '' } = useParams()
@@ -31,6 +32,7 @@ export default function QuestDetailPage() {
   const q = quest.data
   const epic = q.type === 'Epic'
   const boardLink = epic ? '/quests?type=Epic' : '/quests'
+  const ended = q.status === 'Completed' || q.status === 'Failed'
   const closeDialog = () => setDialog(null)
 
   const confirmDelete = async () => {
@@ -65,6 +67,9 @@ export default function QuestDetailPage() {
             {q.description && <p className="mt-3 max-w-prose whitespace-pre-line text-ink">{q.description}</p>}
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant={ended ? 'secondary' : 'primary'} onClick={() => setDialog('results')}>
+              {ended ? 'Edit Results' : 'Record Results'}
+            </Button>
             <Button variant="secondary" onClick={() => setDialog('edit')}>
               Edit Quest
             </Button>
@@ -109,6 +114,10 @@ export default function QuestDetailPage() {
       </div>
 
       {epic && <StageChecklist quest={q} />}
+
+      <QuestResults quest={q} onRecord={() => setDialog('results')} />
+
+      <RecordResultsDialog open={dialog === 'results'} onClose={closeDialog} quest={q} />
 
       <QuestFormDialog open={dialog === 'edit'} onClose={closeDialog} quest={q} />
       <ConfirmDialog
@@ -172,6 +181,56 @@ function StageChecklist({ quest }: { quest: QuestResponse }) {
           </li>
         ))}
       </ol>
+    </div>
+  )
+}
+
+/** The recorded outcome and each adventurer's rating, with links to their profiles. */
+function QuestResults({ quest, onRecord }: { quest: QuestResponse; onRecord: () => void }) {
+  const ended = quest.status === 'Completed' || quest.status === 'Failed'
+  return (
+    <div className="mt-6 rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-2xl font-bold text-leather">Results</h2>
+        {ended && quest.completedAt && (
+          <p className="text-sm text-ink-muted">
+            {quest.status} on {new Date(quest.completedAt).toLocaleDateString()}
+          </p>
+        )}
+      </div>
+
+      {quest.results.length === 0 ? (
+        <div className="mt-3">
+          <EmptyState
+            message="No results yet. When the quest ends, record the outcome and rate each adventurer who took part."
+            action={<Button onClick={onRecord}>Record Results</Button>}
+          />
+        </div>
+      ) : (
+        <table className="mt-3 w-full text-left text-sm">
+          <caption className="sr-only">Ratings for {quest.title}</caption>
+          <thead>
+            <tr className="border-b border-parchment-dark text-xs text-ink-muted">
+              <th scope="col" className="py-2 font-medium">Adventurer</th>
+              <th scope="col" className="hidden py-2 font-medium sm:table-cell">Class</th>
+              <th scope="col" className="py-2 text-right font-medium">Rating</th>
+            </tr>
+          </thead>
+          <tbody>
+            {quest.results.map((result) => (
+              <tr key={result.adventurerId} className="border-b border-parchment-dark/60 last:border-0">
+                <td className="py-2">
+                  <Link to={`/adventurers/${result.adventurerId}`} className="font-medium text-leather hover:underline">
+                    {result.name}
+                  </Link>
+                </td>
+                <td className="hidden py-2 text-ink-muted sm:table-cell">{result.adventurerClass}</td>
+                <td className="py-2 text-right font-semibold tabular-nums">{result.rating}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </div>
   )
 }

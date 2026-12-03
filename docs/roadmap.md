@@ -22,8 +22,8 @@ charted or filtered.
       `AdventurerTable`, All Adventurers, Adventurer Profile. → [features/adventurers.md](features/adventurers.md)
 - [x] **6. Quests:** post and edit ordinary and epic quests, add and check off stages;
       Quest Board tabs, `QuestCard`, Quest Detail. → [features/quests.md](features/quests.md)
-- [ ] **7. Quest results:** `RecordResultsForm` and the results endpoint; record and edit ratings.
-- [ ] **8. Calculations:** scores, group averages, completion percentages on the backend;
+- [x] **7. Quest results:** `RecordResultsForm` and the results endpoint; record and edit ratings.
+- [x] **8. Calculations:** scores, group averages, completion percentages on the backend;
       display on cards, rosters, profiles. → [features/scoring.md](features/scoring.md)
 - [ ] **9. At-risk thresholds:** Settings page, saved thresholds, At Risk badges, dashboard
       At Risk panel. → [features/at-risk.md](features/at-risk.md)

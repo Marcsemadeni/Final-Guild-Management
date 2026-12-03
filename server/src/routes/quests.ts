@@ -2,16 +2,10 @@ import { Router } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../db/pool.js'
 import { HttpError, notFound, parseId } from '../http/errors.js'
-import { questInput, questQuery, stageToggleInput } from '../validation.js'
+import { today } from '../stats/guildStats.js'
+import { questInput, questQuery, resultsInput, stageToggleInput } from '../validation.js'
 
 export const questsRouter = Router()
-
-/** Today's date (YYYY-MM-DD) in the server's local time zone, for Overdue checks. */
-function today() {
-  const now = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
-}
 
 // Every query is scoped by guild_id, so a guild master can only reach their own quests.
 // Calculated here, never stored (docs/features/scoring.md):
@@ -37,9 +31,20 @@ const SELECT_QUEST = `
          s.completed         AS "stagesCompleted",
          s.total             AS "stageCount",
          CASE WHEN s.total = 0 THEN NULL ELSE round(100.0 * s.completed / s.total)::int END AS "stageProgress",
-         (q.status NOT IN ('Completed', 'Failed') AND q.due_date < $1::date) AS "isOverdue"
+         (q.status NOT IN ('Completed', 'Failed') AND q.due_date < $1::date) AS "isOverdue",
+         r.results
   FROM quests q
   LEFT JOIN groups g ON g.id = q.group_id
+  CROSS JOIN LATERAL (
+    SELECT COALESCE(
+             json_agg(json_build_object('adventurerId', a.id, 'name', a.name,
+                                        'adventurerClass', a.adventurer_class, 'rating', qr.rating)
+                      ORDER BY a.name),
+             '[]') AS results
+    FROM quest_results qr
+    JOIN adventurers a ON a.id = qr.adventurer_id
+    WHERE qr.quest_id = q.id
+  ) r
   CROSS JOIN LATERAL (
     SELECT COALESCE(
              json_agg(json_build_object('id', st.id, 'title', st.title, 'order', st.position,
@@ -218,6 +223,51 @@ questsRouter.patch('/:id/stages/:stageId', async (req, res) => {
     if (!rowCount) throw notFound('Stage')
     if (isComplete) {
       await client.query(`UPDATE quests SET status = 'In Progress' WHERE id = $1 AND status = 'Not Started'`, [id])
+    }
+  })
+
+  res.json(await findQuest(id, guildId))
+})
+
+// PUT /api/quests/:id/results  { outcome, ratings: [{ adventurerId, rating }] }
+// Records or edits a quest's results: sets the status to the outcome and replaces the
+// ratings (adventurers left out lose their rating for this quest). completedAt is set the
+// first time results are recorded and kept on later edits, so editing a rating doesn't
+// move the quest on the score-over-time chart.
+questsRouter.put('/:id/results', async (req, res) => {
+  const id = parseId(req.params.id, 'Quest')
+  const input = resultsInput.parse(req.body)
+  const guildId = res.locals.guildId
+
+  await inTransaction(async (client) => {
+    const quest = await client.query('SELECT 1 FROM quests WHERE id = $1 AND guild_id = $2 FOR UPDATE', [id, guildId])
+    if (!quest.rowCount) throw notFound('Quest')
+
+    const adventurerIds = input.ratings.map((r) => r.adventurerId)
+    const owned = await client.query('SELECT count(*)::int AS n FROM adventurers WHERE id = ANY($1::uuid[]) AND guild_id = $2', [
+      adventurerIds,
+      guildId,
+    ])
+    if (owned.rows[0].n !== adventurerIds.length) {
+      throw new HttpError(400, 'One of these adventurers is no longer in the guild. Reload and try again.', {
+        ratings: ['One of these adventurers is no longer in the guild'],
+      })
+    }
+
+    await client.query(
+      `UPDATE quests SET status = $1, completed_at = COALESCE(completed_at, now()) WHERE id = $2`,
+      [input.outcome, id],
+    )
+    await client.query('DELETE FROM quest_results WHERE quest_id = $1 AND NOT (adventurer_id = ANY($2::uuid[]))', [
+      id,
+      adventurerIds,
+    ])
+    for (const { adventurerId, rating } of input.ratings) {
+      await client.query(
+        `INSERT INTO quest_results (quest_id, adventurer_id, rating) VALUES ($1, $2, $3)
+         ON CONFLICT (quest_id, adventurer_id) DO UPDATE SET rating = EXCLUDED.rating`,
+        [id, adventurerId, rating],
+      )
     }
   })
 

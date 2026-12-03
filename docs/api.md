@@ -25,17 +25,27 @@ bcrypt, JWT in HTTP-only cookies. Client details are in
 
 ## Implemented response shapes
 
-Built so far: `/api/auth/*`, `/api/groups`, `/api/adventurers`, `/api/quests` (not yet the
-results endpoint), and `/api/health`. All JSON is camelCase.
+Built so far: `/api/auth/*`, `/api/groups`, `/api/adventurers`, `/api/quests` (including
+results), and `/api/health`. All JSON is camelCase.
 
 ```ts
 // GET /api/groups, GET/POST/PUT /api/groups/:id
-type GroupResponse = Group & { memberCount: number }
+type GroupResponse = Group & {
+  memberCount: number
+  averageScore: number | null          // non-retired members' scores; null if none scored
+  ordinaryCompletion: number | null    // completed ÷ ended, %; null if none ended
+  epicCompletion: number | null
+  overallCompletion: number | null
+}
 
 // GET /api/adventurers, GET/POST/PUT /api/adventurers/:id
 type AdventurerResponse = Adventurer & {
   group: { id: string; name: string; bannerColor: string } | null // null = Unassigned
+  performanceScore: number | null      // epic ratings count double; null = "No quests yet"
+  ratedQuestCount: number
 }
+// GET/POST/PUT /api/adventurers/:id also include, newest first:
+//   questHistory: { questId, title, type, status, completedAt, rating }[]
 
 // Request bodies (POST and PUT take the same full object)
 type GroupInput = { name: string; description?: string; bannerColor: string } // "#rrggbb"
@@ -54,6 +64,7 @@ type QuestResponse = Omit<Quest, "groupId"> & {
   stagesCompleted: number; stageCount: number
   stageProgress: number | null          // % of stages checked; null with no stages
   isOverdue: boolean                    // past due and not Completed/Failed
+  results: { adventurerId: string; name: string; adventurerClass: string; rating: number }[]
 }
 type QuestInput = {
   title: string; description?: string; type: QuestType; difficulty: Difficulty
@@ -62,6 +73,11 @@ type QuestInput = {
   stages?: { id?: string; title: string }[] // epic: at least one; ordinary: ignored
 }
 // PATCH body: { isComplete: boolean }
+// PUT /api/quests/:id/results body (returns QuestResponse):
+type RecordResultsInput = {
+  outcome: "Completed" | "Failed"
+  ratings: { adventurerId: string; rating: number }[] // 0–100 whole numbers, at least one
+}
 
 // Any error
 type ErrorResponse = { message: string; fieldErrors?: Record<string, string[]> }
@@ -73,8 +89,9 @@ type ErrorResponse = { message: string; fieldErrors?: Record<string, string[]> }
 - `PUT /api/quests/:id` replaces the stage list: stages sent with an `id` keep their checked
   state, new ones start unchecked, missing ones are deleted. A Completed/Failed quest keeps its
   status. Checking a stage on a Not Started quest moves it to In Progress.
-- Scores, completion percentages, and quest history get added to these responses in later
-  roadmap steps.
+- `PUT /api/quests/:id/results` sets the status to the outcome and replaces the ratings
+  (adventurers left out lose their rating for that quest). `completedAt` is set the first time
+  and kept on later edits.
 - Auth endpoints (`server/src/routes/auth.ts`): register takes
   `{ guildName, displayName, email, password }` (password 8+ characters), login takes
   `{ email, password }`. Both set the `guild_session` HTTP-only cookie (JWT, 7 days) and,
