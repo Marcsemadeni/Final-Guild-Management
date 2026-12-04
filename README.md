@@ -1,28 +1,39 @@
 # Guild Management Dashboard
 
-A fantasy-themed dashboard where a guild master manages adventuring groups,
-adventurers, and quests. Final project for Frontend (Fall 2026).
+## Quick start
 
-## Running the app
+Run each block in its own terminal, starting from the project root.
 
-You need two terminals running at the same time.
-
-**Terminal 1: the API** (runs on http://localhost:3000/api)
+**Terminal 1: API** (http://localhost:3000/api)
 
 ```bash
 cd server
 npm run dev
 ```
 
-**Terminal 2: the frontend**
+**Terminal 2: frontend** (http://localhost:5173)
 
 ```bash
 cd "Guild Management"
 npm run dev
 ```
 
-Then open **http://localhost:5173** in your browser. The frontend forwards `/api`
-requests to the server, so 5173 is the only address you need to visit.
+Open **http://localhost:5173** and log in with the demo account:
+
+- **Email:** `demo@guild.test`
+- **Password:** `griffins123`
+
+First time running it? Do the [first-time setup](#first-time-setup) first.
+
+---
+
+A fantasy-themed dashboard where a guild master manages adventuring groups,
+adventurers, and quests. Final project for Frontend (Fall 2026).
+
+## Running the app
+
+The frontend forwards `/api` requests to the server, so 5173 is the only address
+you need to visit. Both terminals have to stay running.
 
 ### First-time setup
 
@@ -45,13 +56,8 @@ Do this once before running the commands above:
 
 ### Demo login
 
-The seed data includes a demo guild ("The Gilded Griffins") with groups and
-adventurers already set up:
-
-- Email: `demo@guild.test`
-- Password: `griffins123`
-
-Or click **Register Your Guild** to start a new, empty guild.
+The demo account in the Quick start logs into a sample guild ("The Gilded
+Griffins") that already has groups, adventurers, and quests. Or click **Register Your Guild** to start a new, empty guild.
 
 ### Troubleshooting
 
