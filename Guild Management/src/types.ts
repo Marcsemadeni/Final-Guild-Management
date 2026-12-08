@@ -232,7 +232,7 @@ export interface Thresholds {
   completionThreshold: number
 }
 
-/** GET /api/dashboard. Chart data is added with roadmap step 11. */
+/** GET /api/dashboard */
 export interface DashboardResponse {
   thresholds: Thresholds
   summary: {
@@ -262,4 +262,44 @@ export interface DashboardResponse {
       atRiskReasons: GroupRiskReason[]
     }[]
   }
+  /** Pre-shaped data for the dashboard charts */
+  charts: {
+    /** Chart 1: every group, alphabetical; averageScore null = no ratings yet */
+    groupScores: GroupScorePoint[]
+    /** Chart 2: every group, alphabetical; a null % = no quest of that type has ended */
+    groupCompletion: GroupCompletionPoint[]
+    /** Chart 3: one entry per group (same order as groupScores), points oldest first */
+    performanceOverTime: { groupId: string; points: GroupTrendPoint[] }[]
+  }
+}
+
+/** One rated quest on the performance-over-time chart. */
+export interface TrendPoint {
+  questId: string
+  title: string
+  type: 'Ordinary' | 'Epic'
+  /** ISO timestamp the results were recorded */
+  completedAt: string
+  /** The adventurer's rating, or the group's average rating on this quest */
+  rating: number
+}
+
+export interface GroupTrendPoint extends TrendPoint {
+  /** How many adventurers were rated on this quest */
+  ratingCount: number
+}
+
+export interface GroupCompletionPoint {
+  id: string
+  name: string
+  bannerColor: string
+  ordinaryCompletion: number | null
+  epicCompletion: number | null
+}
+
+export interface GroupScorePoint {
+  id: string
+  name: string
+  bannerColor: string
+  averageScore: number | null
 }

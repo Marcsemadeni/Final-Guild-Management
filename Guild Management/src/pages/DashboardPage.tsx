@@ -1,5 +1,8 @@
 import { Link } from 'react-router'
 import StatCard from '../components/StatCard'
+import GroupCompletionChart from '../components/charts/GroupCompletionChart'
+import GroupScoreChart from '../components/charts/GroupScoreChart'
+import GroupTrendPanel from '../components/charts/GroupTrendPanel'
 import AtRiskBadge from '../components/ui/AtRiskBadge'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { useDashboard } from '../hooks/useDashboard'
@@ -7,7 +10,7 @@ import { formatPercent, groupRiskText } from '../lib/format'
 import type { DashboardResponse } from '../types'
 
 // docs/features/dashboard.md: the most urgent information goes at the top.
-// The three charts come with roadmap step 11.
+// Then the three charts (Recharts, in src/components/charts/).
 export default function DashboardPage() {
   const dashboard = useDashboard()
 
@@ -32,7 +35,7 @@ export default function DashboardPage() {
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
 function DashboardContent({ data }: { data: DashboardResponse }) {
-  const { summary, atRisk, thresholds } = data
+  const { summary, atRisk, thresholds, charts } = data
   const atRiskTotal = summary.atRiskAdventurerCount + summary.atRiskGroupCount
 
   return (
@@ -56,6 +59,15 @@ function DashboardContent({ data }: { data: DashboardResponse }) {
       </div>
 
       <AtRiskPanel atRisk={atRisk} thresholds={thresholds} />
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <GroupScoreChart groups={charts.groupScores} scoreThreshold={thresholds.scoreThreshold} />
+        <GroupCompletionChart groups={charts.groupCompletion} />
+      </div>
+
+      <div className="mt-6">
+        <GroupTrendPanel charts={charts} scoreThreshold={thresholds.scoreThreshold} />
+      </div>
     </>
   )
 }

@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import AdventurerFormDialog from '../components/AdventurerForm'
+import ChartPanel from '../components/ChartPanel'
+import PerformanceTrendChart from '../components/charts/PerformanceTrendChart'
 import { EpicBadge, QuestStatusBadge } from '../components/QuestBadges'
 import Button from '../components/ui/Button'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -9,11 +11,13 @@ import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import StatusBadge from '../components/ui/StatusBadge'
 import { useToast } from '../context/toastContext'
 import { useAdventurer, useDismissAdventurer, useUpdateAdventurer } from '../hooks/useAdventurers'
+import { useSettings } from '../hooks/useSettings'
 import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
 import { ADVENTURER_RISK_TEXT } from '../lib/format'
+import { themeColor } from '../lib/themeColors'
 import AtRiskBadge from '../components/ui/AtRiskBadge'
-import type { AdventurerDetailResponse, AdventurerResponse } from '../types'
+import type { AdventurerDetailResponse, AdventurerResponse, TrendPoint } from '../types'
 import NotFoundPage from './NotFoundPage'
 
 export default function AdventurerProfilePage() {
@@ -99,6 +103,10 @@ export default function AdventurerProfilePage() {
           </Detail>
           <Detail label="Recruited">{new Date(a.createdAt).toLocaleDateString()}</Detail>
         </dl>
+      </div>
+
+      <div className="mt-6">
+        <ScoreOverTime adventurer={a} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -190,6 +198,31 @@ function NotesEditor({ adventurer }: { adventurer: AdventurerResponse }) {
 }
 
 /** Every quest this adventurer was rated on, newest first. Epic ratings count double. */
+/** The dashboard's performance-over-time chart, for this adventurer's own ratings. */
+function ScoreOverTime({ adventurer }: { adventurer: AdventurerDetailResponse }) {
+  const settings = useSettings()
+  const points: TrendPoint[] = adventurer.questHistory.flatMap(({ questId, title, type, completedAt, rating }) =>
+    completedAt === null ? [] : [{ questId, title, type, completedAt, rating }],
+  )
+
+  return (
+    <ChartPanel
+      title="Score Over Time"
+      description="Their rating on each quest, in the order results were recorded."
+      emptyMessage={points.length === 0 ? 'No rated quests yet. Their trend appears once results are recorded.' : null}
+    >
+      {points.length > 0 && (
+        <PerformanceTrendChart
+          points={points}
+          color={adventurer.group?.bannerColor ?? themeColor('leather')}
+          scoreThreshold={settings.data?.scoreThreshold}
+          kind="adventurer"
+        />
+      )}
+    </ChartPanel>
+  )
+}
+
 function QuestHistory({ adventurer }: { adventurer: AdventurerDetailResponse }) {
   if (adventurer.questHistory.length === 0) {
     return <EmptyState message={`${adventurer.name} hasn't been rated on any quests yet.`} />

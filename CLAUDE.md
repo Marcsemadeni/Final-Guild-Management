@@ -46,7 +46,7 @@ React + TypeScript, Tailwind CSS, React Router, TanStack Query, React Hook Form 
 Recharts. Backend: Express + TypeScript, PostgreSQL, bcrypt, JWT in HTTP-only cookies.
 Installed: Tailwind v4 (via `@tailwindcss/vite`, tokens in `src/index.css`), React Router
 v8 (`src/router.tsx`), TanStack Query v5 (`src/lib/queryClient.ts`, provider in `src/main.tsx`).
-React Hook Form + Zod for forms. Not yet: Recharts. Add it when a roadmap step needs it.
+React Hook Form + Zod for forms. Recharts v3 for charts (`src/components/charts/`).
 
 ## Docs map: read only what your task needs
 

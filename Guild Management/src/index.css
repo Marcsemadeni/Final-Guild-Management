@@ -15,6 +15,10 @@
   --color-at-risk: #b3261e;
   --color-success: #2e7d32;
 
+  /* Chart series (two-series charts). Checked with the dataviz palette validator on parchment. */
+  --color-chart-ordinary: #2370cd;
+  --color-chart-epic: #d28e05;
+
   --font-heading: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --font-body: system-ui, 'Segoe UI', Roboto, sans-serif;
 }
@@ -28,6 +32,8 @@
   --color-epic-gold: var(--color-epic-gold);
   --color-at-risk: var(--color-at-risk);
   --color-success: var(--color-success);
+  --color-chart-ordinary: var(--color-chart-ordinary);
+  --color-chart-epic: var(--color-chart-epic);
 
   --font-heading: var(--font-heading);
   --font-sans: var(--font-body);

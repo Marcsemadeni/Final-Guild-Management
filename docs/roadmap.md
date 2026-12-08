@@ -32,8 +32,11 @@ charted or filtered.
       - [x] All Adventurers: Group + Status filters, URL params (`?group=&status=`), count, Clear Filters
       - [x] Performance filter (`?performance=atRisk|average|high`; High = 80+)
       - [x] Quest Board filters (`?group=&status=`, alongside the `?type=` tab)
-- [ ] **11. Dashboard and visualizations:** `StatCard`s and the three charts.
+- [x] **11. Dashboard and visualizations:** `StatCard`s and the three charts.
       → [features/dashboard.md](features/dashboard.md)
+      - [x] Recharts, `ChartPanel`, chart 1 (average score by group, threshold line, click → group)
+      - [x] Chart 2: ordinary vs. epic completion % by group
+      - [x] Chart 3: performance over time (dashboard + adventurer profile)
 - [ ] **12. Feedback and responsiveness pass:** loading states, empty states, Toasts, and
       mobile layout on every page; test against [acceptance-tests.md](acceptance-tests.md).
 - [ ] **13. Optional:** custom theming, if time allows. → [features/theming.md](features/theming.md)

@@ -26,7 +26,7 @@ bcrypt, JWT in HTTP-only cookies. Client details are in
 ## Implemented response shapes
 
 Built so far: `/api/auth/*`, `/api/groups`, `/api/adventurers`, `/api/quests` (including
-results), `/api/settings`, `/api/dashboard` (no chart data yet), and `/api/health`. All JSON is camelCase.
+results), `/api/settings`, `/api/dashboard`, and `/api/health`. All JSON is camelCase.
 
 ```ts
 // GET /api/groups, GET/POST/PUT /api/groups/:id
@@ -97,6 +97,15 @@ type DashboardResponse = {
   atRisk: {
     adventurers: { id; name; adventurerClass; status; group; performanceScore }[] // lowest first
     groups: { id; name; bannerColor; averageScore; overallCompletion; atRiskReasons }[]
+  }
+  charts: {
+    // Chart 1: every group, alphabetical; averageScore null = no ratings yet
+    groupScores: { id; name; bannerColor; averageScore: number | null }[]
+    // Chart 2: every group, alphabetical; null % = no quest of that type has ended
+    groupCompletion: { id; name; bannerColor; ordinaryCompletion: number | null; epicCompletion: number | null }[]
+    // Chart 3: one entry per group (same order); each rated quest oldest first, with the
+    // rounded average of its ratings. The adventurer profile uses questHistory instead.
+    performanceOverTime: { groupId; points: { questId; title; type; completedAt; rating; ratingCount }[] }[]
   }
 }
 
