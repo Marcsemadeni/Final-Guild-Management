@@ -46,6 +46,7 @@ type AdventurerResponse = Adventurer & {
   performanceScore: number | null      // epic ratings count double; null = "No quests yet"
   ratedQuestCount: number
   isAtRisk: boolean                    // score below scoreThreshold; never if Retired or unscored
+  performanceTier: "atRisk" | "average" | "high" | null // Performance filter bucket; null = unscored
 }
 // GET/POST/PUT /api/adventurers/:id also include, newest first:
 //   questHistory: { questId, title, type, status, completedAt, rating }[]
@@ -103,8 +104,8 @@ type DashboardResponse = {
 type ErrorResponse = { message: string; fieldErrors?: Record<string, string[]> }
 ```
 
-- `GET /api/adventurers` filters: `?groupId=<id>` or `?groupId=unassigned`, and `?status=<status>`.
-  The Performance filter comes with scoring.
+- `GET /api/adventurers` filters: `?groupId=<id>` or `?groupId=unassigned`, `?status=<status>`,
+  and `?performance=atRisk|average|high` (rules in [features/filtering.md](features/filtering.md)).
 - `GET /api/quests` filters: `?type=Ordinary|Epic`, `?groupId=<id>`, `?status=<status>`.
 - `PUT /api/quests/:id` replaces the stage list: stages sent with an `id` keep their checked
   state, new ones start unchecked, missing ones are deleted. A Completed/Failed quest keeps its

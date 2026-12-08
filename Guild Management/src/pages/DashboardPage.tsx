@@ -91,7 +91,14 @@ function AtRiskPanel({
       ) : (
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <div>
-            <h3 className="mb-2 text-lg font-bold text-ink">Adventurers ({atRisk.adventurers.length})</h3>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h3 className="text-lg font-bold text-ink">Adventurers ({atRisk.adventurers.length})</h3>
+              {atRisk.adventurers.length > 0 && (
+                <Link to="/adventurers?performance=atRisk" className="text-sm text-leather underline">
+                  Open in All Adventurers
+                </Link>
+              )}
+            </div>
             {atRisk.adventurers.length === 0 ? (
               <p className="text-sm text-ink-muted">No adventurers are at risk.</p>
             ) : (

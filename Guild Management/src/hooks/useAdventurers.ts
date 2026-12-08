@@ -7,6 +7,7 @@ function toQueryString(filters: AdventurerFilters) {
   const params = new URLSearchParams()
   if (filters.groupId) params.set('groupId', filters.groupId)
   if (filters.status) params.set('status', filters.status)
+  if (filters.performance) params.set('performance', filters.performance)
   const query = params.toString()
   return query ? `?${query}` : ''
 }

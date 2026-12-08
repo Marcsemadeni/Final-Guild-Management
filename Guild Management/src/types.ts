@@ -63,6 +63,8 @@ export interface AdventurerResponse extends Adventurer {
   ratedQuestCount: number
   /** Score below the minimum. Never true without a score, or for Retired adventurers. */
   isAtRisk: boolean
+  /** Performance filter bucket; null with no score */
+  performanceTier: PerformanceTier | null
 }
 
 /** One rated quest on an adventurer's profile. */
@@ -93,7 +95,14 @@ export interface AdventurerFilters {
   /** A group ID, or "unassigned" */
   groupId?: string
   status?: AdventurerStatus
+  performance?: PerformanceTier
 }
+
+/** Performance filter buckets, decided on the backend (docs/features/filtering.md). */
+export const PERFORMANCE_TIERS = ['atRisk', 'average', 'high'] as const
+export type PerformanceTier = (typeof PERFORMANCE_TIERS)[number]
+/** Matches HIGH_PERFORMANCE_SCORE on the server; used only for filter labels. */
+export const HIGH_PERFORMANCE_SCORE = 80
 
 // Auth (docs/features/auth.md). The password hash never leaves the backend.
 

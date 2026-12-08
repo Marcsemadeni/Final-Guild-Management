@@ -9,6 +9,7 @@ import {
   groupAverageScore,
   groupRiskReasons,
   isAdventurerAtRisk,
+  performanceTier,
 } from './scoring.js'
 
 const TODAY = '2026-12-03'
@@ -229,5 +230,36 @@ describe('groupRiskReasons', () => {
 
   it('missing numbers never make a group at risk', () => {
     assert.deepEqual(groupRiskReasons({ averageScore: null, overallCompletion: null }, thresholds), [])
+  })
+})
+
+describe('performanceTier', () => {
+  const at = (scoreThreshold: number) => ({ scoreThreshold, completionThreshold: 50 })
+  const tier = (score: number | null, threshold = 60, status = 'Active') => performanceTier({ status, score }, at(threshold))
+
+  it('below the minimum is At Risk', () => {
+    assert.equal(tier(59), 'atRisk')
+  })
+
+  it('from the minimum up to 79 is Average', () => {
+    assert.equal(tier(60), 'average')
+    assert.equal(tier(79), 'average')
+  })
+
+  it('80 and above is High', () => {
+    assert.equal(tier(80), 'high')
+    assert.equal(tier(100), 'high')
+  })
+
+  it('At Risk wins when the minimum is above 80', () => {
+    assert.equal(tier(85, 90), 'atRisk')
+  })
+
+  it('no score matches no tier', () => {
+    assert.equal(tier(null), null)
+  })
+
+  it('a Retired adventurer is never At Risk, so a low score is Average', () => {
+    assert.equal(tier(30, 60, 'Retired'), 'average')
   })
 })

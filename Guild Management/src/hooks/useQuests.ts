@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { adventurerKeys, dashboardKeys, groupKeys, questKeys } from '../lib/queryKeys'
 import type { QuestFilters, QuestInput, QuestResponse, RecordResultsInput } from '../types'
@@ -21,10 +21,12 @@ function invalidateQuestData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: groupKeys.all })
 }
 
-export function useQuests(filters: QuestFilters = {}) {
+export function useQuests(filters: QuestFilters = {}, options: { keepPreviousWhileLoading?: boolean } = {}) {
   return useQuery({
     queryKey: questKeys.list(filters),
     queryFn: () => api.get<QuestResponse[]>(`/quests${toQueryString(filters)}`),
+    // Same as useAdventurers: keep the old cards visible while a filter change loads.
+    placeholderData: options.keepPreviousWhileLoading ? keepPreviousData : undefined,
   })
 }
 

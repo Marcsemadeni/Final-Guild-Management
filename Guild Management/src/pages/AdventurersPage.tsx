@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useState } from 'react'
 import AdventurerFormDialog from '../components/AdventurerForm'
 import AdventurerTable from '../components/AdventurerTable'
 import FilterBar from '../components/FilterBar'
@@ -7,54 +6,64 @@ import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useAdventurers } from '../hooks/useAdventurers'
 import { useGroups } from '../hooks/useGroups'
-import { ADVENTURER_STATUSES, type AdventurerFilters, type AdventurerStatus } from '../types'
+import { useSettings } from '../hooks/useSettings'
+import { useUrlFilters } from '../hooks/useUrlFilters'
+import {
+  ADVENTURER_STATUSES,
+  HIGH_PERFORMANCE_SCORE,
+  PERFORMANCE_TIERS,
+  type AdventurerFilters,
+  type AdventurerStatus,
+  type PerformanceTier,
+} from '../types'
 
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const FILTER_KEYS = ['group', 'status', 'performance'] as const
+
+const isOneOf = <T extends string>(list: readonly T[], value: string): value is T =>
+  (list as readonly string[]).includes(value)
 
 /**
- * Filters live in the URL (?group=…&status=…) so a filtered view survives a refresh
- * and can be linked to (docs/features/filtering.md). Unrecognized values are ignored.
- * The Performance filter comes with scoring (roadmap step 8).
+ * Filters live in the URL (?group=…&status=…&performance=…) so a filtered view survives a
+ * refresh and can be linked to, e.g. from the dashboard's At Risk panel
+ * (docs/features/filtering.md). Unrecognized values are ignored.
  */
 function readFilters(params: URLSearchParams): AdventurerFilters {
   const group = params.get('group') ?? ''
   const status = params.get('status') ?? ''
+  const performance = params.get('performance') ?? ''
   return {
     groupId: group === 'unassigned' || GUID.test(group) ? group : undefined,
-    status: (ADVENTURER_STATUSES as readonly string[]).includes(status) ? (status as AdventurerStatus) : undefined,
+    status: isOneOf<AdventurerStatus>(ADVENTURER_STATUSES, status) ? status : undefined,
+    performance: isOneOf<PerformanceTier>(PERFORMANCE_TIERS, performance) ? performance : undefined,
+  }
+}
+
+/** Option labels show the current ranges; the backend decides who is in each. */
+function performanceLabels(minimum: number | undefined): Record<PerformanceTier, string> {
+  if (minimum === undefined) return { atRisk: 'At Risk', average: 'Average', high: 'High' }
+  const high = Math.max(HIGH_PERFORMANCE_SCORE, minimum)
+  return {
+    atRisk: `At Risk (below ${minimum})`,
+    average: minimum < HIGH_PERFORMANCE_SCORE ? `Average (${minimum}–${HIGH_PERFORMANCE_SCORE - 1})` : 'Average',
+    high: `High (${high}+)`,
   }
 }
 
 const plural = (n: number) => `${n} ${n === 1 ? 'adventurer' : 'adventurers'}`
 
 export default function AdventurersPage() {
-  const [params, setParams] = useSearchParams()
+  const { params, setParam, clearParams } = useUrlFilters()
   const filters = readFilters(params)
-  const filtering = Boolean(filters.groupId || filters.status)
+  const filtering = Boolean(filters.groupId || filters.status || filters.performance)
 
   const adventurers = useAdventurers(filters, { keepPreviousWhileLoading: true })
   const groups = useGroups()
+  const settings = useSettings()
   const [formOpen, setFormOpen] = useState(false)
 
-  // URL updates apply asynchronously. Track the latest one we asked for so two quick
-  // changes (Group, then Status) build on each other instead of the second
-  // overwriting the first.
-  const pendingParams = useRef<URLSearchParams | null>(null)
-  useEffect(() => {
-    pendingParams.current = null
-  }, [params])
-
-  const updateParams = (next: URLSearchParams) => {
-    pendingParams.current = next
-    setParams(next, { replace: true })
-  }
-  const setFilter = (key: 'group' | 'status', value: string) => {
-    const next = new URLSearchParams(pendingParams.current ?? params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    updateParams(next)
-  }
-  const clearFilters = () => updateParams(new URLSearchParams())
+  const clearFilters = () => clearParams(FILTER_KEYS)
+  const tierLabels = performanceLabels(settings.data?.scoreThreshold)
 
   const recruitButton = <Button onClick={() => setFormOpen(true)}>Recruit Adventurer</Button>
   const count = adventurers.data?.length
@@ -84,7 +93,7 @@ export default function AdventurersPage() {
               label: 'Group',
               anyLabel: 'Any group',
               value: filters.groupId ?? '',
-              onChange: (value) => setFilter('group', value),
+              onChange: (value) => setParam('group', value),
               options: [
                 ...(groups.data ?? []).map((g) => ({ value: g.id, label: g.name })),
                 { value: 'unassigned', label: 'Unassigned' },
@@ -95,8 +104,16 @@ export default function AdventurersPage() {
               label: 'Status',
               anyLabel: 'Any status',
               value: filters.status ?? '',
-              onChange: (value) => setFilter('status', value),
+              onChange: (value) => setParam('status', value),
               options: ADVENTURER_STATUSES.map((s) => ({ value: s, label: s })),
+            },
+            {
+              id: 'performance',
+              label: 'Performance',
+              anyLabel: 'Any performance',
+              value: filters.performance ?? '',
+              onChange: (value) => setParam('performance', value),
+              options: PERFORMANCE_TIERS.map((tier) => ({ value: tier, label: tierLabels[tier] })),
             },
           ]}
         />

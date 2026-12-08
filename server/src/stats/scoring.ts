@@ -112,6 +112,26 @@ export function isAdventurerAtRisk(
   return adventurer.status !== 'Retired' && adventurer.score !== null && adventurer.score < thresholds.scoreThreshold
 }
 
+export const PERFORMANCE_TIERS = ['atRisk', 'average', 'high'] as const
+export type PerformanceTier = (typeof PERFORMANCE_TIERS)[number]
+
+/** Scores at or above this are "High" on the Performance filter (docs/features/filtering.md). */
+export const HIGH_PERFORMANCE_SCORE = 80
+
+/**
+ * The Performance filter's bucket: "atRisk" when flagged by isAdventurerAtRisk, "high" at
+ * HIGH_PERFORMANCE_SCORE or above, otherwise "average". null with no score yet (matches no tier).
+ * At Risk wins, so a minimum set above 80 can't make someone both High and At Risk.
+ */
+export function performanceTier(
+  adventurer: { status: string; score: number | null },
+  thresholds: Thresholds,
+): PerformanceTier | null {
+  if (adventurer.score === null) return null
+  if (isAdventurerAtRisk(adventurer, thresholds)) return 'atRisk'
+  return adventurer.score >= HIGH_PERFORMANCE_SCORE ? 'high' : 'average'
+}
+
 export type GroupRiskReason = 'score' | 'completion'
 
 /**

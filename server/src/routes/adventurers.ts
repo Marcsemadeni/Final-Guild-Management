@@ -55,7 +55,7 @@ async function assertGroupInGuild(groupId: string | null, guildId: string) {
   }
 }
 
-// GET /api/adventurers?groupId=<id|unassigned>&status=<status>
+// GET /api/adventurers?groupId=<id|unassigned>&status=<status>&performance=<atRisk|average|high>
 adventurersRouter.get('/', async (req, res) => {
   const query = adventurerQuery.parse(req.query)
   const conditions = ['a.guild_id = $1']
@@ -76,7 +76,9 @@ adventurersRouter.get('/', async (req, res) => {
     `${SELECT_ADVENTURER} WHERE ${conditions.join(' AND ')} ORDER BY a.name`,
     params,
   )
-  res.json(await withStats(rows, res.locals.guildId))
+  const adventurers = await withStats(rows, res.locals.guildId)
+  // Performance depends on calculated scores, so it's filtered after they're added.
+  res.json(query.performance ? adventurers.filter((a) => a.performanceTier === query.performance) : adventurers)
 })
 
 // POST /api/adventurers: recruit

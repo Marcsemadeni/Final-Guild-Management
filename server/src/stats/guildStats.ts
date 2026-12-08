@@ -5,8 +5,10 @@ import {
   groupAverageScore,
   groupRiskReasons,
   isAdventurerAtRisk,
+  performanceTier,
   type CompletionStats,
   type GroupRiskReason,
+  type PerformanceTier,
   type QuestStatus,
   type QuestType,
   type Thresholds,
@@ -24,6 +26,8 @@ export interface AdventurerStats {
   performanceScore: number | null
   ratedQuestCount: number
   isAtRisk: boolean
+  /** Bucket for the Performance filter; null with no score */
+  performanceTier: PerformanceTier | null
 }
 
 export interface GroupStats extends CompletionStats {
@@ -33,7 +37,7 @@ export interface GroupStats extends CompletionStats {
   atRiskReasons: GroupRiskReason[]
 }
 
-const NO_ADVENTURER_STATS: AdventurerStats = { performanceScore: null, ratedQuestCount: 0, isAtRisk: false }
+const NO_ADVENTURER_STATS: AdventurerStats = { performanceScore: null, ratedQuestCount: 0, isAtRisk: false, performanceTier: null }
 const NO_GROUP_STATS: GroupStats = {
   averageScore: null,
   ordinaryCompletion: null,
@@ -89,6 +93,7 @@ export async function loadAdventurerStats(
       performanceScore: score,
       ratedQuestCount: list.length,
       isAtRisk: isAdventurerAtRisk({ status, score }, limits),
+      performanceTier: performanceTier({ status, score }, limits),
     })
   }
   return stats

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { PERFORMANCE_TIERS } from './stats/scoring.js'
 
 // Validation rules from docs/features/groups.md and docs/features/adventurers.md.
 
@@ -55,6 +56,7 @@ export const adventurerQuery = z.object({
   /** A group ID, or "unassigned" for adventurers with no group. */
   groupId: z.union([z.literal('unassigned'), z.guid()]).optional(),
   status: z.enum(ADVENTURER_STATUSES).optional(),
+  performance: z.enum(PERFORMANCE_TIERS).optional(),
 })
 
 // Quest rules from docs/features/quests.md.

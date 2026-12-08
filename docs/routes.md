@@ -43,4 +43,4 @@ not separate pages, so the guild master doesn't lose their place.
 - `useParams` reads IDs like `groupId`.
 - `useNavigate` goes to the Dashboard after login, and back to the previous page after
   dismissing an adventurer.
-- `useSearchParams` stores All Adventurers filters in the URL.
+- `useSearchParams` (via `useUrlFilters`) stores the All Adventurers and Quest Board filters in the URL.
