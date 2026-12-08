@@ -40,7 +40,7 @@ export default function FilterBar({ filters, onClear }: FilterBarProps) {
             id={`filter-${filter.id}`}
             value={filter.value}
             onChange={(event) => filter.onChange(event.target.value)}
-            className="w-full rounded border border-leather/30 bg-white/70 px-3 py-2 text-ink focus:border-leather focus:ring-2 focus:ring-leather/30 focus:outline-none"
+            className="w-full rounded border border-leather/30 bg-white/70 px-3 py-2 text-ink focus:border-leather focus:ring-2 focus:ring-leather focus:outline-none"
           >
             <option value="">{filter.anyLabel}</option>
             {filter.options.map((option) => (

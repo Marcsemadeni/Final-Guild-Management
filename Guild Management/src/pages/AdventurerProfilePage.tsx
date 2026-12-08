@@ -19,6 +19,7 @@ import { themeColor } from '../lib/themeColors'
 import AtRiskBadge from '../components/ui/AtRiskBadge'
 import type { AdventurerDetailResponse, AdventurerResponse, TrendPoint } from '../types'
 import NotFoundPage from './NotFoundPage'
+import PageTitle from '../components/PageTitle'
 
 export default function AdventurerProfilePage() {
   const { adventurerId = '' } = useParams()
@@ -32,9 +33,21 @@ export default function AdventurerProfilePage() {
   // Where the user came from (set by AdventurerTable links); used for Back and after dismissing.
   const from = (location.state as { from?: string } | null)?.from ?? '/adventurers'
 
-  if (adventurer.isPending) return <LoadingState label="Loading adventurer…" />
+  if (adventurer.isPending)
+    return (
+      <>
+        <PageTitle title="Adventurer" />
+        <LoadingState label="Loading adventurer…" />
+      </>
+    )
   if (isNotFound(adventurer.error)) return <NotFoundPage />
-  if (adventurer.isError) return <ErrorState message={adventurer.error.message} onRetry={() => adventurer.refetch()} />
+  if (adventurer.isError)
+    return (
+      <>
+        <PageTitle title="Adventurer" />
+        <ErrorState message={adventurer.error.message} onRetry={() => adventurer.refetch()} />
+      </>
+    )
 
   const a = adventurer.data
 
@@ -51,6 +64,7 @@ export default function AdventurerProfilePage() {
 
   return (
     <section>
+      <PageTitle title={`${a.name} · Adventurers`} />
       <Link to={from} className="text-sm text-leather hover:underline">
         ← Back
       </Link>

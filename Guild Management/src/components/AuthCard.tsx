@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
+import PageTitle from './PageTitle'
 
 interface AuthCardProps {
+  /** Browser tab title, e.g. "Log In" */
+  documentTitle: string
   title: string
   subtitle: string
   /** Form-level error (e.g. wrong password, server unreachable). */
@@ -10,9 +13,10 @@ interface AuthCardProps {
 }
 
 /** The "guild hall entrance" frame shared by Login and Register. */
-export default function AuthCard({ title, subtitle, error, children, footer }: AuthCardProps) {
+export default function AuthCard({ documentTitle, title, subtitle, error, children, footer }: AuthCardProps) {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <PageTitle title={documentTitle} />
       <div className="w-full max-w-sm rounded-lg border-2 border-leather/40 bg-white/60 p-6 shadow-lg sm:p-8">
         <p className="text-center text-3xl" aria-hidden="true">
           🛡️
@@ -30,6 +34,6 @@ export default function AuthCard({ title, subtitle, error, children, footer }: A
 
         <p className="mt-6 text-center text-sm text-ink-muted">{footer}</p>
       </div>
-    </div>
+    </main>
   )
 }

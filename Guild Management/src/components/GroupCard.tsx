@@ -8,7 +8,7 @@ export default function GroupCard({ group }: { group: GroupResponse }) {
   return (
     <Link
       to={`/groups/${group.id}`}
-      className="group block overflow-hidden rounded-lg border border-parchment-dark bg-white/60 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather"
+      className="group block overflow-hidden rounded-lg border border-parchment-dark bg-white/60 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <div className="h-3" style={{ backgroundColor: group.bannerColor }} aria-hidden="true" />
       <div className="p-4">

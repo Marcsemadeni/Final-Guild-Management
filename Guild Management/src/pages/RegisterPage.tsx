@@ -69,6 +69,7 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
+      documentTitle="Register Your Guild"
       title="Register Your Guild"
       subtitle="Found a new guild and take your seat as its master."
       error={errors.root?.server?.message}

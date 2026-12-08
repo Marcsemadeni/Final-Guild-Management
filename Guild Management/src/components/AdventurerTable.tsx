@@ -58,7 +58,7 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
   )
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
+    <div className="relative overflow-x-auto rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
       <table className="w-full min-w-[36rem] text-left text-sm">
         <thead className="border-b border-parchment-dark bg-parchment-dark/50 text-ink">
           <tr>

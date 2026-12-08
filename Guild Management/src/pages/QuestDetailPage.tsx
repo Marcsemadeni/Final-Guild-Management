@@ -14,6 +14,7 @@ import { formatDueDate } from '../lib/dates'
 import { errorMessage } from '../lib/formErrors'
 import type { QuestResponse } from '../types'
 import NotFoundPage from './NotFoundPage'
+import PageTitle from '../components/PageTitle'
 
 type OpenDialog = 'edit' | 'delete' | 'results' | null
 
@@ -25,9 +26,21 @@ export default function QuestDetailPage() {
   const deleteQuest = useDeleteQuest(questId)
   const [dialog, setDialog] = useState<OpenDialog>(null)
 
-  if (quest.isPending) return <LoadingState label="Loading quest…" />
+  if (quest.isPending)
+    return (
+      <>
+        <PageTitle title="Quest" />
+        <LoadingState label="Loading quest…" />
+      </>
+    )
   if (isNotFound(quest.error)) return <NotFoundPage />
-  if (quest.isError) return <ErrorState message={quest.error.message} onRetry={() => quest.refetch()} />
+  if (quest.isError)
+    return (
+      <>
+        <PageTitle title="Quest" />
+        <ErrorState message={quest.error.message} onRetry={() => quest.refetch()} />
+      </>
+    )
 
   const q = quest.data
   const epic = q.type === 'Epic'
@@ -48,6 +61,7 @@ export default function QuestDetailPage() {
 
   return (
     <section>
+      <PageTitle title={`${q.title} · Quest Board`} />
       <Link to={boardLink} className="text-sm text-leather hover:underline">
         ← Back to the Quest Board
       </Link>

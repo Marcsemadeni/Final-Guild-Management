@@ -14,6 +14,7 @@ import {
   type TooltipContentProps,
 } from 'recharts'
 import { themeColor } from '../../lib/themeColors'
+import { useReducedMotion } from '../../lib/useReducedMotion'
 import type { GroupScorePoint } from '../../types'
 import ChartPanel from '../ChartPanel'
 
@@ -34,6 +35,7 @@ const ROW_HEIGHT = 44
  */
 export default function GroupScoreChart({ groups, scoreThreshold }: GroupScoreChartProps) {
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
   const scored = groups.filter((g): g is ScoredGroup => g.averageScore !== null)
   const unscored = groups.filter((g) => g.averageScore === null)
 
@@ -68,6 +70,12 @@ export default function GroupScoreChart({ groups, scoreThreshold }: GroupScoreCh
             margin={{ top: 20, right: 36, bottom: 4, left: 4 }}
             barCategoryGap={8}
             accessibilityLayer
+            // Screen readers get a name and one-sentence summary instead of raw SVG text.
+            role="img"
+            title="Bar chart: average performance score by group"
+            desc={`Minimum score ${scoreThreshold}. ${scored
+              .map((g) => `${g.name} ${g.averageScore}${g.averageScore < scoreThreshold ? ' (below minimum)' : ''}`)
+              .join(', ')}.`}
           >
             <CartesianGrid horizontal={false} stroke={grid} />
             <XAxis
@@ -95,6 +103,7 @@ export default function GroupScoreChart({ groups, scoreThreshold }: GroupScoreCh
               dataKey="averageScore"
               name="Average score"
               maxBarSize={28}
+              isAnimationActive={!reduceMotion}
               cursor="pointer"
               onClick={(_, index) => navigate(`/groups/${scored[index].id}`)}
               shape={(props: BarShapeProps) => (

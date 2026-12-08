@@ -37,8 +37,12 @@ charted or filtered.
       - [x] Recharts, `ChartPanel`, chart 1 (average score by group, threshold line, click → group)
       - [x] Chart 2: ordinary vs. epic completion % by group
       - [x] Chart 3: performance over time (dashboard + adventurer profile)
-- [ ] **12. Feedback and responsiveness pass:** loading states, empty states, Toasts, and
+- [x] **12. Feedback and responsiveness pass:** loading states, empty states, Toasts, and
       mobile layout on every page; test against [acceptance-tests.md](acceptance-tests.md).
+      - [x] Every page screenshotted at 375 / 768 / 1024 / 1280px: no horizontal overflow
+      - [x] Fixed: header overflow on phones and tablets, table label escaping its scroller,
+            chart 2 missing-bar note, group stats wrapping
+      - [ ] Empty-guild check in the UI (new account: every page and chart shows its empty state)
 - [ ] **13. Optional:** custom theming, if time allows. → [features/theming.md](features/theming.md)
 
 ## Milestone: first code progress check-in

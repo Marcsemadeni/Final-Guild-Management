@@ -4,20 +4,26 @@ import type { QuestResponse } from '../types'
 import { DifficultyBadge, QuestBadges } from './QuestBadges'
 import ProgressBar from './ui/ProgressBar'
 
+interface QuestCardProps {
+  quest: QuestResponse
+  /** Keeps the page's heading outline in order: h2 on the Quest Board, h3 under a "Quests" h2. */
+  headingLevel?: 'h2' | 'h3'
+}
+
 /** A quest on the Quest Board. Epic quests get a gold border, Epic badge, and stage progress bar. */
-export default function QuestCard({ quest }: { quest: QuestResponse }) {
+export default function QuestCard({ quest, headingLevel: Heading = 'h3' }: QuestCardProps) {
   const epic = quest.type === 'Epic'
 
   return (
     <Link
       to={`/quests/${quest.id}`}
       className={[
-        'flex h-full flex-col gap-3 rounded-lg bg-white/60 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather',
+        'flex h-full flex-col gap-3 rounded-lg bg-white/60 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         epic ? 'border-2 border-epic-gold' : 'border border-parchment-dark',
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg leading-snug font-bold text-leather">{quest.title}</h3>
+        <Heading className="text-lg leading-snug font-bold text-leather">{quest.title}</Heading>
         <DifficultyBadge difficulty={quest.difficulty} />
       </div>
 

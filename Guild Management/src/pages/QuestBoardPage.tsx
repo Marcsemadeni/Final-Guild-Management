@@ -8,6 +8,7 @@ import { useGroups } from '../hooks/useGroups'
 import { useQuests } from '../hooks/useQuests'
 import { useUrlFilters } from '../hooks/useUrlFilters'
 import { QUEST_STATUSES, QUEST_TYPES, type QuestFilters, type QuestStatus, type QuestType } from '../types'
+import PageTitle from '../components/PageTitle'
 
 const tabLabels: Record<QuestType, string> = { Ordinary: 'Ordinary Quests', Epic: 'Epic Quests' }
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -62,6 +63,7 @@ export default function QuestBoardPage() {
 
   return (
     <section>
+      <PageTitle title="Quest Board" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-leather">Quest Board</h1>
@@ -160,7 +162,7 @@ export default function QuestBoardPage() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((quest) => (
               <li key={quest.id}>
-                <QuestCard quest={quest} />
+                <QuestCard quest={quest} headingLevel="h2" />
               </li>
             ))}
           </ul>

@@ -13,7 +13,8 @@
   --color-leather: #5c3a21;
   --color-epic-gold: #c9a227;
   --color-at-risk: #b3261e;
-  --color-success: #2e7d32;
+  /* Dark enough for 4.5:1 as text on its own 15% tint (status badges). */
+  --color-success: #276a2b;
 
   /* Chart series (two-series charts). Checked with the dataviz palette validator on parchment. */
   --color-chart-ordinary: #2370cd;
@@ -48,5 +49,21 @@
   h2,
   h3 {
     @apply font-heading;
+  }
+
+  /* One clear keyboard focus ring everywhere (WCAG 2.4.7 / 1.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--color-leather);
+    outline-offset: 2px;
+  }
+
+  /* On the dark header, the ring is parchment instead. */
+  header :focus-visible {
+    outline-color: var(--color-parchment);
+  }
+
+  /* Elements focused by script (page heading after navigation, skip-link target) need no ring. */
+  [tabindex='-1']:focus {
+    outline: none;
   }
 }

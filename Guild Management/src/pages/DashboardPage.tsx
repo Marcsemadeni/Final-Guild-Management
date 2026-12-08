@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../components/ui/States'
 import { useDashboard } from '../hooks/useDashboard'
 import { formatPercent, groupRiskText } from '../lib/format'
 import type { DashboardResponse } from '../types'
+import PageTitle from '../components/PageTitle'
 
 // docs/features/dashboard.md: the most urgent information goes at the top.
 // Then the three charts (Recharts, in src/components/charts/).
@@ -16,6 +17,7 @@ export default function DashboardPage() {
 
   return (
     <section>
+      <PageTitle title="Dashboard" />
       <h1 className="text-3xl font-bold text-leather">Dashboard</h1>
       <p className="mt-1 text-ink-muted">Guild-wide overview.</p>
 
@@ -101,7 +103,7 @@ function AtRiskPanel({
           ✓ Nobody is below the warning signs. The guild is in good shape.
         </p>
       ) : (
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <div className="mb-2 flex items-baseline justify-between gap-2">
               <h3 className="text-lg font-bold text-ink">Adventurers ({atRisk.adventurers.length})</h3>

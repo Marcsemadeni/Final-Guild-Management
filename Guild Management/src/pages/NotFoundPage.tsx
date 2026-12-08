@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
+import PageTitle from '../components/PageTitle'
 
 export default function NotFoundPage() {
   return (
     <section className="py-16 text-center">
+      <PageTitle title="Page Not Found" />
       <h1 className="text-4xl font-bold text-leather">This path leads nowhere</h1>
       <p className="mt-2 text-ink-muted">The page you're looking for doesn't exist.</p>
       <Link

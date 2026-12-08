@@ -43,6 +43,7 @@ export default function LoginPage() {
 
   return (
     <AuthCard
+      documentTitle="Log In"
       title="Guild Hall Entrance"
       subtitle="State your name at the door, guild master."
       error={errors.root?.server?.message}

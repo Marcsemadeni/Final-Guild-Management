@@ -12,10 +12,14 @@ import {
 } from 'recharts'
 import { formatPercent } from '../../lib/format'
 import { themeColor } from '../../lib/themeColors'
+import { useReducedMotion } from '../../lib/useReducedMotion'
 import type { GroupCompletionPoint } from '../../types'
 import ChartPanel from '../ChartPanel'
 
 const ROW_HEIGHT = 64
+
+/** Completion as a screen reader should hear it ("—" would be read as "dash"). */
+const spoken = (percent: number | null) => (percent === null ? 'none ended' : `${percent}%`)
 
 const SERIES = [
   { key: 'ordinaryCompletion', label: 'Ordinary', token: 'chart-ordinary' },
@@ -29,6 +33,7 @@ const SERIES = [
  */
 export default function GroupCompletionChart({ groups }: { groups: GroupCompletionPoint[] }) {
   const navigate = useNavigate()
+  const reduceMotion = useReducedMotion()
   const hasData = groups.some((g) => g.ordinaryCompletion !== null || g.epicCompletion !== null)
 
   const emptyMessage =
@@ -63,10 +68,15 @@ export default function GroupCompletionChart({ groups }: { groups: GroupCompleti
           <BarChart
             data={groups}
             layout="vertical"
-            margin={{ top: 4, right: 64, bottom: 4, left: 4 }}
+            margin={{ top: 4, right: 44, bottom: 4, left: 4 }}
             barCategoryGap={12}
             barGap={2}
             accessibilityLayer
+            role="img"
+            title="Bar chart: ordinary vs. epic quest completion by group"
+            desc={`${groups
+              .map((g) => `${g.name}: ordinary ${spoken(g.ordinaryCompletion)}, epic ${spoken(g.epicCompletion)}`)
+              .join('; ')}.`}
           >
             <CartesianGrid horizontal={false} stroke={grid} />
             <XAxis
@@ -96,21 +106,34 @@ export default function GroupCompletionChart({ groups }: { groups: GroupCompleti
                 fill={colors[s.key]}
                 radius={[0, 4, 4, 0]}
                 maxBarSize={20}
+                isAnimationActive={!reduceMotion}
                 cursor="pointer"
                 onClick={(_, index) => navigate(`/groups/${groups[index].id}`)}
               >
                 <LabelList
                   dataKey={s.key}
+                  formatter={(v) => (typeof v === 'number' ? `${v}%` : '')}
                   position="right"
                   fill={ink}
                   fontSize={12}
-                  formatter={(v) => (typeof v === 'number' ? `${v}%` : 'none ended')}
                 />
               </Bar>
             ))}
           </BarChart>
         </ResponsiveContainer>
       </div>
+
+      {/* Recharts draws nothing for a missing value, so say which bars are absent and why. */}
+      {SERIES.map((s) => {
+        const missing = groups.filter((g) => g[s.key] === null).map((g) => g.name)
+        return (
+          missing.length > 0 && (
+            <p key={s.key} className="mt-1 text-sm text-ink-muted">
+              No {s.label.toLowerCase()} quests ended yet: {missing.join(', ')}
+            </p>
+          )
+        )
+      })}
 
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-leather underline">View as table</summary>

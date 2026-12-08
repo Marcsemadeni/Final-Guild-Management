@@ -72,7 +72,16 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
 
       <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 16, right: 16, bottom: 4, left: -16 }} accessibilityLayer>
+          <LineChart
+            data={data}
+            margin={{ top: 16, right: 16, bottom: 4, left: -16 }}
+            accessibilityLayer
+            role="img"
+            title={`Line chart: ${kind === 'group' ? 'average rating' : 'rating'} on each quest over time`}
+            desc={`${data
+              .map((p) => `${shortDate(p.time)}, ${p.title}${p.type === 'Epic' ? ' (epic)' : ''}: ${p.rating}`)
+              .join('; ')}.${scoreThreshold !== undefined ? ` Minimum score ${scoreThreshold}.` : ''}`}
+          >
             <CartesianGrid vertical={false} stroke={grid} />
             <XAxis
               dataKey="time"

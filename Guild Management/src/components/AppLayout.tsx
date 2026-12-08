@@ -31,6 +31,13 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen">
+      {/* Lets keyboard users jump past the header; visible only when focused. */}
+      <a
+        href="#main"
+        className="sr-only rounded bg-parchment px-4 py-2 font-medium text-leather shadow-md focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+      >
+        Skip to main content
+      </a>
       <header className="bg-leather text-parchment shadow-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/dashboard" className="min-w-0 font-heading">
@@ -42,7 +49,7 @@ export default function AppLayout() {
             )}
           </Link>
 
-          <nav className="hidden md:block" aria-label="Main">
+          <nav className="hidden lg:block" aria-label="Main">
             <ul className="flex gap-1">
               {navLinks.map((link) => (
                 <li key={link.to}>
@@ -61,22 +68,34 @@ export default function AppLayout() {
               disabled={logout.isPending}
               className="shrink-0 rounded border border-parchment/60 px-3 py-1.5 text-sm hover:bg-parchment hover:text-leather disabled:opacity-60"
             >
-              {logout.isPending ? 'Leaving…' : 'Leave the Guild Hall'}
+              {logout.isPending ? (
+                'Leaving…'
+              ) : (
+                <>
+                  {/* Full label from sm up; phones get the short one so the menu button fits. */}
+                  <span className="hidden sm:inline">Leave the Guild Hall</span>
+                  <span className="sm:hidden" aria-hidden="true">
+                    Leave
+                  </span>
+                  <span className="sr-only sm:hidden">Leave the Guild Hall</span>
+                </>
+              )}
             </button>
             <button
               type="button"
-              className="rounded px-2 py-1.5 md:hidden"
+              className="rounded px-2 py-1.5 lg:hidden"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               onClick={() => setMenuOpen((open) => !open)}
             >
-              <span className="sr-only">Toggle menu</span>☰
+              <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+              <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
             </button>
           </div>
         </div>
 
         {menuOpen && (
-          <nav id="mobile-nav" className="border-t border-parchment/20 px-4 py-2 md:hidden" aria-label="Main">
+          <nav id="mobile-nav" className="border-t border-parchment/20 px-4 py-2 lg:hidden" aria-label="Main">
             <ul className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <li key={link.to}>
@@ -90,7 +109,7 @@ export default function AppLayout() {
         )}
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
     </div>

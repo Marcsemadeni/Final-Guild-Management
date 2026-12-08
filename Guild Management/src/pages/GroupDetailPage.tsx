@@ -17,6 +17,7 @@ import { errorMessage } from '../lib/formErrors'
 import { formatPercent, groupRiskText } from '../lib/format'
 import AtRiskBadge from '../components/ui/AtRiskBadge'
 import NotFoundPage from './NotFoundPage'
+import PageTitle from '../components/PageTitle'
 
 type OpenDialog = 'recruit' | 'edit' | 'disband' | 'quest' | null
 
@@ -30,9 +31,21 @@ export default function GroupDetailPage() {
   const disband = useDisbandGroup(groupId)
   const [dialog, setDialog] = useState<OpenDialog>(null)
 
-  if (group.isPending) return <LoadingState label="Loading group…" />
+  if (group.isPending)
+    return (
+      <>
+        <PageTitle title="Group" />
+        <LoadingState label="Loading group…" />
+      </>
+    )
   if (isNotFound(group.error)) return <NotFoundPage />
-  if (group.isError) return <ErrorState message={group.error.message} onRetry={() => group.refetch()} />
+  if (group.isError)
+    return (
+      <>
+        <PageTitle title="Group" />
+        <ErrorState message={group.error.message} onRetry={() => group.refetch()} />
+      </>
+    )
 
   const g = group.data
   const closeDialog = () => setDialog(null)
@@ -53,6 +66,7 @@ export default function GroupDetailPage() {
 
   return (
     <section>
+      <PageTitle title={`${g.name} · Groups`} />
       <Link to="/groups" className="text-sm text-leather hover:underline">
         ← Back to Groups
       </Link>
@@ -67,7 +81,7 @@ export default function GroupDetailPage() {
             </div>
             {g.description && <p className="mt-1 max-w-prose text-ink-muted">{g.description}</p>}
             {g.isAtRisk && <p className="mt-1 text-sm text-at-risk">{groupRiskText(g.atRiskReasons)}.</p>}
-            <dl className="mt-4 flex flex-wrap gap-6">
+            <dl className="mt-4 grid grid-cols-3 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-6">
               <div>
                 <dt className="text-xs text-ink-muted">Members</dt>
                 <dd className="text-2xl font-bold">{g.memberCount}</dd>

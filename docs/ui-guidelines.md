@@ -33,11 +33,30 @@
 | Size    | Behavior                                                                                                                                                                  |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop | All nav links visible in the top bar; group cards in a multi-column grid (up to 3)                                                                                        |
-| Tablet  | Grid drops to two columns                                                                                                                                                 |
-| Phone   | Nav links collapse into a menu button that opens a dropdown; cards stack in one column; filter dropdowns stack vertically; tables scroll horizontally or switch to stacked cards |
+| Tablet  | Grid drops to two columns; below 1024px (`lg`) the nav links collapse into the menu button, as on phones                                                                                                                                                 |
+| Phone   | Nav links collapse into a menu button that opens a dropdown; logout button shortens to "Leave"; cards stack in one column; filter dropdowns stack vertically; tables scroll horizontally or switch to stacked cards |
 
 Charts resize to fit their container. **Test the mobile layout throughout development**,
 not only at the end, because users will likely be on phones.
+
+## Accessibility
+
+- `AppLayout` starts with a "Skip to main content" link (visible on focus) targeting `<main id="main">`.
+  Login and Register render inside `<main>` too.
+- Keep the heading outline in order (h1 → h2 → h3). Reusable cards take a heading level when
+  they appear at different depths (`QuestCard headingLevel`).
+- Every chart sets `role="img"` with a `title` and a one-sentence `desc` of its values, plus a
+  "View as table" fallback with links.
+- Respect reduced motion: `motion-reduce:` variants on hover/spin animations, and
+  `useReducedMotion()` for Recharts animations.
+- Single-column grids use `grid-cols-1` so long content can shrink and truncate on phones.
+- Every page renders `<PageTitle title="…" />` (e.g. "Emberwatch · Groups · Guild Management").
+- `RouteFocus` (root route) moves focus to the new page's `<h1>` when the pathname changes;
+  query-string changes (filters, tabs) never move focus.
+- One global `:focus-visible` ring in `src/index.css` (leather; parchment inside the header).
+  Inputs use a solid `ring-leather` instead. Don't remove focus styles without a replacement.
+- Text colors must reach 4.5:1 on their backgrounds, including status badges on their own
+  tint (`--color-success` was darkened for this). The axe scan passes on every page and dialog.
 
 ## Feedback for actions
 

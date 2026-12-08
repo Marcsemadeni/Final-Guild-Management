@@ -4,6 +4,7 @@ import GroupFormDialog from '../components/GroupForm'
 import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useGroups } from '../hooks/useGroups'
+import PageTitle from '../components/PageTitle'
 
 export default function GroupsPage() {
   const groups = useGroups()
@@ -13,6 +14,7 @@ export default function GroupsPage() {
 
   return (
     <section>
+      <PageTitle title="Groups" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-leather">Groups</h1>

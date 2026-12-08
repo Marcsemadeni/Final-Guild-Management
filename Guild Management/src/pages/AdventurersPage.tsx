@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AdventurerFormDialog from '../components/AdventurerForm'
 import AdventurerTable from '../components/AdventurerTable'
 import FilterBar from '../components/FilterBar'
+import PageTitle from '../components/PageTitle'
 import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useAdventurers } from '../hooks/useAdventurers'
@@ -70,6 +71,7 @@ export default function AdventurersPage() {
 
   return (
     <section>
+      <PageTitle title="All Adventurers" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-leather">All Adventurers</h1>

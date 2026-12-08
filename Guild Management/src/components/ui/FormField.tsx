@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 export const inputClass =
-  'w-full rounded border border-leather/30 bg-white/70 px-3 py-2 text-ink focus:border-leather focus:outline-none focus:ring-2 focus:ring-leather/30 aria-[invalid=true]:border-at-risk aria-[invalid=true]:ring-at-risk/30'
+  'w-full rounded border border-leather/30 bg-white/70 px-3 py-2 text-ink focus:border-leather focus:outline-none focus:ring-2 focus:ring-leather aria-[invalid=true]:border-at-risk aria-[invalid=true]:ring-at-risk'
 
 interface FormFieldProps {
   label: string
