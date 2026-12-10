@@ -133,13 +133,13 @@ export default function GroupScoreChart({ groups, scoreThreshold }: GroupScoreCh
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-leather underline">View as table</summary>
         <table className="mt-2 w-full text-left">
-          <thead className="text-ink-muted">
+          <thead className="text-xs tracking-wider text-ink-muted uppercase">
             <tr>
               <th className="py-1 font-medium">Group</th>
               <th className="py-1 text-right font-medium">Average score</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-parchment-dark">
+          <tbody className="divide-y divide-frame-inner">
             {groups.map((g) => {
               const below = g.averageScore !== null && g.averageScore < scoreThreshold
               return (
@@ -173,7 +173,7 @@ function ScoreTooltip({
   const below = group.averageScore < scoreThreshold
 
   return (
-    <div className="rounded border border-parchment-dark bg-white px-3 py-2 text-sm shadow-md">
+    <div className="rounded-[3px] border border-frame bg-parchment-light px-3 py-2 text-sm shadow-md">
       <p className="flex items-center gap-2 font-bold text-ink">
         <span className="size-3 rounded-full" style={{ backgroundColor: group.bannerColor }} aria-hidden="true" />
         {group.name}

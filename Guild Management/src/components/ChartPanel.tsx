@@ -16,7 +16,7 @@ interface ChartPanelProps {
 /** A titled card around one chart, with its own loading and empty states. */
 export default function ChartPanel({ title, description, isLoading, emptyMessage, action, children }: ChartPanelProps) {
   return (
-    <div className="min-w-0 rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">
+    <div className="min-w-0 card p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold text-leather">{title}</h2>

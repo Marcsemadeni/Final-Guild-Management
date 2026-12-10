@@ -13,25 +13,23 @@ interface StatCardProps {
 export default function StatCard({ label, value, hint, tone = 'default', to }: StatCardProps) {
   const body = (
     <>
-      <p className="text-sm text-ink-muted">{label}</p>
+      <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">{label}</p>
       <p className={`mt-1 text-3xl font-bold tabular-nums ${tone === 'danger' ? 'text-at-risk' : 'text-ink'}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-muted">{hint}</p>}
     </>
   )
-  const className = `block h-full rounded-lg border bg-white/60 p-4 shadow-sm ${
-    tone === 'danger' ? 'border-at-risk/50' : 'border-parchment-dark'
-  }`
+  const className = `block h-full p-4 ${tone === 'danger' ? 'card-risk' : 'card'}`
 
   if (!to) return <div className={className}>{body}</div>
   if (to.startsWith('#')) {
     return (
-      <a href={to} className={`${className} transition hover:shadow-md`}>
+      <a href={to} className={`${className} transition hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}>
         {body}
       </a>
     )
   }
   return (
-    <Link to={to} className={`${className} transition hover:shadow-md`}>
+    <Link to={to} className={`${className} transition hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}>
       {body}
     </Link>
   )

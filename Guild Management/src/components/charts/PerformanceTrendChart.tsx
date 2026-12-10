@@ -138,14 +138,14 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-leather underline">View as table</summary>
         <table className="mt-2 w-full text-left">
-          <thead className="text-ink-muted">
+          <thead className="text-xs tracking-wider text-ink-muted uppercase">
             <tr>
               <th className="py-1 font-medium">Date</th>
               <th className="py-1 font-medium">Quest</th>
               <th className="py-1 text-right font-medium">{valueName}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-parchment-dark">
+          <tbody className="divide-y divide-frame-inner">
             {data.map((p) => {
               const below = scoreThreshold !== undefined && p.rating < scoreThreshold
               return (
@@ -209,7 +209,7 @@ function TrendTooltip({
   const below = scoreThreshold !== undefined && p.rating < scoreThreshold
 
   return (
-    <div className="max-w-60 rounded border border-parchment-dark bg-white px-3 py-2 text-sm shadow-md">
+    <div className="max-w-60 rounded-[3px] border border-frame bg-parchment-light px-3 py-2 text-sm shadow-md">
       <p className="font-bold text-ink">{p.title}</p>
       <p className="text-xs text-ink-muted">
         {new Date(p.time).toLocaleDateString()} · {p.type === 'Epic' ? 'Epic (counts double)' : 'Ordinary'}

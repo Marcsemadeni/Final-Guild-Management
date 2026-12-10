@@ -48,7 +48,7 @@ export default function SettingsPage() {
       <PageHeading>Settings</PageHeading>
       <p className="mt-1 text-ink-muted">How your guild is run.</p>
 
-      <div className="mt-6 max-w-xl rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">
+      <div className="mt-6 max-w-xl card p-5">
         <h2 className="text-2xl font-bold text-leather">Warning Signs</h2>
         <p className="mt-1 text-sm text-ink-muted">
           Anyone below these minimums gets an <strong className="text-at-risk">⚠ At Risk</strong> badge and appears in the
@@ -137,7 +137,7 @@ function WarningSignsForm({ saved }: { saved: Thresholds }) {
         {numberField('completionThreshold', 'settings-completion', '%')}
       </FormField>
 
-      <div className="flex flex-col-reverse gap-2 border-t border-parchment-dark pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col-reverse gap-2 border-t border-frame-inner pt-4 sm:flex-row sm:items-center sm:justify-between">
         <Button
           variant="secondary"
           disabled={atDefaults && !isDirty}

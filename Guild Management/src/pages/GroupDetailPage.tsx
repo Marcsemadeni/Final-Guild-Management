@@ -16,6 +16,7 @@ import { isNotFound } from '../lib/api'
 import { errorMessage } from '../lib/formErrors'
 import { formatPercent, groupRiskText } from '../lib/format'
 import AtRiskBadge from '../components/ui/AtRiskBadge'
+import Pennant from '../components/ui/Pennant'
 import NotFoundPage from './NotFoundPage'
 import PageTitle from '../components/PageTitle'
 
@@ -71,11 +72,11 @@ export default function GroupDetailPage() {
         ← Back to Groups
       </Link>
 
-      <div className="mt-3 overflow-hidden rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
-        <div className="h-3" style={{ backgroundColor: g.bannerColor }} aria-hidden="true" />
-        <div className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between">
+      <div className="card relative mt-3">
+        <Pennant color={g.bannerColor} />
+        <div className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between md:pr-12">
           <div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 pr-8 md:pr-0">
               <h1 className="text-3xl font-bold text-leather">{g.name}</h1>
               {g.isAtRisk && <AtRiskBadge reason={groupRiskText(g.atRiskReasons)} />}
             </div>
@@ -83,23 +84,23 @@ export default function GroupDetailPage() {
             {g.isAtRisk && <p className="mt-1 text-sm text-at-risk">{groupRiskText(g.atRiskReasons)}.</p>}
             <dl className="mt-4 grid grid-cols-3 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-6">
               <div>
-                <dt className="text-xs text-ink-muted">Members</dt>
+                <dt className="text-xs tracking-wide text-ink-muted uppercase">Members</dt>
                 <dd className="text-2xl font-bold">{g.memberCount}</dd>
               </div>
               <div title={g.averageScore === null ? 'No member has been rated yet' : "Average of non-retired members' scores"}>
-                <dt className="text-xs text-ink-muted">Avg Score</dt>
+                <dt className="text-xs tracking-wide text-ink-muted uppercase">Avg Score</dt>
                 <dd className="text-2xl font-bold">{g.averageScore ?? '—'}</dd>
               </div>
               <div title={g.overallCompletion === null ? 'No quests have ended yet' : 'Completed ÷ ended quests'}>
-                <dt className="text-xs text-ink-muted">Completion</dt>
+                <dt className="text-xs tracking-wide text-ink-muted uppercase">Completion</dt>
                 <dd className="text-2xl font-bold">{formatPercent(g.overallCompletion)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-ink-muted">Ordinary</dt>
+                <dt className="text-xs tracking-wide text-ink-muted uppercase">Ordinary</dt>
                 <dd className="text-2xl font-bold">{formatPercent(g.ordinaryCompletion)}</dd>
               </div>
               <div>
-                <dt className="text-xs text-ink-muted">★ Epic</dt>
+                <dt className="text-xs tracking-wide text-ink-muted uppercase">★ Epic</dt>
                 <dd className="text-2xl font-bold">{formatPercent(g.epicCompletion)}</dd>
               </div>
             </dl>

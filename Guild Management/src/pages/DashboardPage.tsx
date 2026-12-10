@@ -87,7 +87,7 @@ function AtRiskPanel({
   return (
     <div
       id="at-risk"
-      className={`mt-6 scroll-mt-4 rounded-lg border bg-white/60 p-5 shadow-sm ${empty ? 'border-parchment-dark' : 'border-at-risk/50'}`}
+      className={`mt-6 scroll-mt-4 p-5 ${empty ? 'card' : 'card-risk'}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-2xl font-bold text-leather">At Risk</h2>
@@ -117,7 +117,7 @@ function AtRiskPanel({
             {atRisk.adventurers.length === 0 ? (
               <p className="text-sm text-ink-muted">No adventurers are at risk.</p>
             ) : (
-              <ul className="divide-y divide-parchment-dark rounded border border-parchment-dark">
+              <ul className="divide-y divide-frame-inner rounded-[3px] border border-frame-inner">
                 {atRisk.adventurers.map((a) => (
                   <li key={a.id}>
                     <Link
@@ -147,7 +147,7 @@ function AtRiskPanel({
             {atRisk.groups.length === 0 ? (
               <p className="text-sm text-ink-muted">No groups are at risk.</p>
             ) : (
-              <ul className="divide-y divide-parchment-dark rounded border border-parchment-dark">
+              <ul className="divide-y divide-frame-inner rounded-[3px] border border-frame-inner">
                 {atRisk.groups.map((g) => (
                   <li key={g.id}>
                     <Link

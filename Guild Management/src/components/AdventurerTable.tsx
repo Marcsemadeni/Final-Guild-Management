@@ -58,9 +58,9 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
   )
 
   return (
-    <div className="relative overflow-x-auto rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
+    <div className="relative overflow-x-auto card">
       <table className="w-full min-w-[36rem] text-left text-sm">
-        <thead className="border-b border-parchment-dark bg-parchment-dark/50 text-ink">
+        <thead className="border-b border-frame bg-parchment-dark/40 text-xs tracking-wider text-ink-muted uppercase">
           <tr>
             {header('name', 'Name')}
             {showGroup && header('group', 'Group')}
@@ -70,7 +70,7 @@ export default function AdventurerTable({ adventurers, showGroup = true }: Adven
             {header('score', 'Score', 'text-right')}
           </tr>
         </thead>
-        <tbody className="divide-y divide-parchment-dark">
+        <tbody className="divide-y divide-frame-inner">
           {sorted.map((a) => (
             <tr key={a.id} className="hover:bg-parchment/60">
               <td className="px-3 py-2 font-medium">
