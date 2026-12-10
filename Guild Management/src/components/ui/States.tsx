@@ -15,7 +15,7 @@ export function LoadingState({ label = 'Loading…' }: { label?: string }) {
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-at-risk/40 bg-at-risk/10 p-4 text-ink">
+    <div role="alert" className="rounded-[3px] border border-at-risk/40 bg-at-risk/10 p-4 text-ink">
       <p className="font-medium text-at-risk">Couldn't load this.</p>
       <p className="mt-1 text-sm">{message}</p>
       {onRetry && (
@@ -30,7 +30,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 /** Shown instead of a blank space when a list has no items. */
 export function EmptyState({ message, action }: { message: string; action?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-leather/40 px-6 py-12 text-center">
+    <div className="rounded-[3px] border border-dashed border-frame bg-parchment-light/60 px-6 py-12 text-center">
       <p className="text-ink-muted">{message}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
