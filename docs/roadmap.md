@@ -43,6 +43,9 @@ charted or filtered.
       - [x] Fixed: header overflow on phones and tablets, table label escaping its scroller,
             chart 2 missing-bar note, group stats wrapping
       - [x] Empty-guild check in the UI (new account: every page and chart shows its empty state)
+- [x] **Tier 3 polish: "Illuminated Ledger" visual refresh.** Cinzel headings, gold rules,
+      framed cards, epic gold treatment, group pennants, site-wide. Screenshots at 375–1280px
+      and axe pass on every page and dialog. → [spec](superpowers/specs/2026-12-09-illuminated-ledger-design.md)
 - [ ] **13. Optional:** custom theming, if time allows. → [features/theming.md](features/theming.md)
 
 ## Milestone: first code progress check-in
