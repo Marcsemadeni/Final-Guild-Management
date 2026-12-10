@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
   CartesianGrid,
@@ -14,6 +15,8 @@ import { themeColor } from '../../lib/themeColors'
 import type { TrendPoint } from '../../types'
 
 const DAY = 24 * 60 * 60 * 1000
+/** How close (in pixels) the mouse must be to a point before its details show. */
+const HOVER_RADIUS = 24
 
 type Point = TrendPoint & { ratingCount?: number }
 type PlotPoint = Point & { time: number }
@@ -55,6 +58,30 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
   const hasEpic = data.some((p) => p.type === 'Epic')
   const valueName = kind === 'group' ? 'Average rating' : 'Rating'
 
+  // Recharts picks the point nearest the mouse along the x-axis only, so a mouse in an
+  // empty stretch between two far-apart points would still show one of them. Track
+  // whether the mouse is actually near that point: null = mouse not over the chart
+  // (leave the tooltip alone so keyboard navigation still works), false = hide it.
+  const chartRef = useRef<HTMLDivElement>(null)
+  const [mouseNear, setMouseNear] = useState<boolean | null>(null)
+  const hideHover = mouseNear === false
+
+  const handleMouseMove = (state: { activeTooltipIndex?: unknown }, event: React.MouseEvent) => {
+    const index = state.activeTooltipIndex
+    const dot =
+      index === undefined || index === null
+        ? null
+        : chartRef.current?.querySelector(`[data-trend-dot="${String(index)}"]`)
+    if (!dot) {
+      setMouseNear(false)
+      return
+    }
+    const box = dot.getBoundingClientRect()
+    const dx = event.clientX - (box.left + box.width / 2)
+    const dy = event.clientY - (box.top + box.height / 2)
+    setMouseNear(Math.hypot(dx, dy) <= HOVER_RADIUS)
+  }
+
   return (
     <div>
       <ul className="mb-2 flex flex-wrap gap-4 text-sm text-ink" aria-label="Key">
@@ -70,12 +97,14 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
         )}
       </ul>
 
-      <div className="h-64">
+      <div className="h-64" ref={chartRef}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
             data={data}
             margin={{ top: 16, right: 16, bottom: 4, left: -16 }}
             accessibilityLayer
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setMouseNear(null)}
             role="img"
             title={`Line chart: ${kind === 'group' ? 'average rating' : 'rating'} on each quest over time`}
             desc={`${data
@@ -103,7 +132,8 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
               tickLine={false}
             />
             <Tooltip
-              cursor={{ stroke: grid, strokeWidth: 1 }}
+              active={hideHover ? false : undefined}
+              cursor={hideHover ? false : { stroke: grid, strokeWidth: 1 }}
               content={(props) => <TrendTooltip {...props} kind={kind} scoreThreshold={scoreThreshold} />}
             />
             {scoreThreshold !== undefined && (
@@ -123,9 +153,13 @@ export default function PerformanceTrendChart({ points, color, scoreThreshold, k
               strokeWidth={2}
               isAnimationActive={false}
               dot={(props) => <TrendDot key={props.index} {...props} color={color} epic={epic} surface={surface} />}
-              activeDot={(props) => (
-                <TrendDot key={props.index} {...props} color={color} epic={epic} surface={surface} active />
-              )}
+              activeDot={(props) =>
+                hideHover ? (
+                  <g key={props.index} />
+                ) : (
+                  <TrendDot key={props.index} {...props} color={color} epic={epic} surface={surface} active />
+                )
+              }
             />
           </LineChart>
         </ResponsiveContainer>
@@ -175,6 +209,7 @@ interface TrendDotProps {
   cx?: number
   cy?: number
   payload?: PlotPoint
+  index?: number
   color: string
   epic: string
   surface: string
@@ -182,8 +217,10 @@ interface TrendDotProps {
 }
 
 /** Ordinary quests are round dots in the line color; epic quests are gold diamonds. */
-function TrendDot({ cx, cy, payload, color, epic, surface, active }: TrendDotProps) {
+function TrendDot({ cx, cy, payload, index, color, epic, surface, active }: TrendDotProps) {
   if (cx === undefined || cy === undefined || !payload) return null
+  // The resting dots are tagged so the chart can measure the mouse's distance to them.
+  const tag = active ? undefined : index
   if (payload.type === 'Epic') {
     const r = active ? 8 : 6.5
     return (
@@ -192,10 +229,11 @@ function TrendDot({ cx, cy, payload, color, epic, surface, active }: TrendDotPro
         fill={epic}
         stroke={surface}
         strokeWidth={2}
+        data-trend-dot={tag}
       />
     )
   }
-  return <circle cx={cx} cy={cy} r={active ? 6 : 4.5} fill={color} stroke={surface} strokeWidth={2} />
+  return <circle cx={cx} cy={cy} r={active ? 6 : 4.5} fill={color} stroke={surface} strokeWidth={2} data-trend-dot={tag} />
 }
 
 function TrendTooltip({
