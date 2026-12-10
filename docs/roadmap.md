@@ -42,7 +42,7 @@ charted or filtered.
       - [x] Every page screenshotted at 375 / 768 / 1024 / 1280px: no horizontal overflow
       - [x] Fixed: header overflow on phones and tablets, table label escaping its scroller,
             chart 2 missing-bar note, group stats wrapping
-      - [ ] Empty-guild check in the UI (new account: every page and chart shows its empty state)
+      - [x] Empty-guild check in the UI (new account: every page and chart shows its empty state)
 - [ ] **13. Optional:** custom theming, if time allows. → [features/theming.md](features/theming.md)
 
 ## Milestone: first code progress check-in
