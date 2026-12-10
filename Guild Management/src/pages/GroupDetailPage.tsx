@@ -77,7 +77,7 @@ export default function GroupDetailPage() {
         <div className="flex flex-col gap-4 p-5 md:flex-row md:items-start md:justify-between md:pr-12">
           <div>
             <div className="flex flex-wrap items-center gap-3 pr-8 md:pr-0">
-              <h1 className="text-3xl font-bold text-leather">{g.name}</h1>
+              <h1 className="min-w-0 text-3xl font-bold wrap-anywhere text-leather">{g.name}</h1>
               {g.isAtRisk && <AtRiskBadge reason={groupRiskText(g.atRiskReasons)} />}
             </div>
             {g.description && <p className="mt-1 max-w-prose text-ink-muted">{g.description}</p>}

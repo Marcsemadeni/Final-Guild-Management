@@ -74,7 +74,7 @@ export default function QuestDetailPage() {
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold text-leather">{q.title}</h1>
+            <h1 className="min-w-0 text-3xl font-bold wrap-anywhere text-leather">{q.title}</h1>
             <div className="mt-2">
               <QuestBadges quest={q} />
             </div>
@@ -98,7 +98,7 @@ export default function QuestDetailPage() {
             <dt className="text-xs tracking-wide text-ink-muted uppercase">Assigned group</dt>
             <dd className="mt-0.5">
               {q.group ? (
-                <Link to={`/groups/${q.group.id}`} className="inline-flex items-center gap-1.5 font-medium text-leather hover:underline">
+                <Link to={`/groups/${q.group.id}`} className="inline-flex items-center gap-1.5 font-medium wrap-anywhere text-leather hover:underline">
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: q.group.bannerColor }} aria-hidden="true" />
                   {q.group.name}
                 </Link>

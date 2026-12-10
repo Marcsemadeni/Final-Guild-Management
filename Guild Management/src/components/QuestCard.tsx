@@ -23,7 +23,7 @@ export default function QuestCard({ quest, headingLevel: Heading = 'h3' }: Quest
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <Heading className="text-lg leading-snug font-bold text-leather">{quest.title}</Heading>
+        <Heading className="min-w-0 text-lg leading-snug font-bold wrap-anywhere text-leather">{quest.title}</Heading>
         <DifficultyBadge difficulty={quest.difficulty} />
       </div>
 

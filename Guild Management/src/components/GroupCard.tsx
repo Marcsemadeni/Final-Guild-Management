@@ -14,7 +14,7 @@ export default function GroupCard({ group }: { group: GroupResponse }) {
       <Pennant color={group.bannerColor} />
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 pr-8">
-          <h2 className="text-xl font-bold text-leather group-hover:underline">{group.name}</h2>
+          <h2 className="min-w-0 text-xl font-bold wrap-anywhere text-leather group-hover:underline">{group.name}</h2>
           {group.isAtRisk && <AtRiskBadge reason={groupRiskText(group.atRiskReasons)} />}
         </div>
         {group.description && <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{group.description}</p>}
