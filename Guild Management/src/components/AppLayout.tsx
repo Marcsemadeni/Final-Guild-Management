@@ -15,8 +15,10 @@ const navLinks = [
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return [
-    'block rounded px-3 py-2 text-sm font-medium transition-colors',
-    isActive ? 'bg-parchment text-leather' : 'text-parchment hover:bg-leather/60',
+    'block border-b-2 px-3 py-2 font-heading text-xs font-bold tracking-widest uppercase transition-colors motion-reduce:transition-none',
+    isActive
+      ? 'border-gilt text-parchment'
+      : 'border-transparent text-parchment/85 hover:bg-leather-dark/60 hover:text-parchment',
   ].join(' ')
 }
 
@@ -38,12 +40,12 @@ export default function AppLayout() {
       >
         Skip to main content
       </a>
-      <header className="bg-leather text-parchment shadow-md">
+      <header className="gilt-rule bg-linear-to-b from-leather to-leather-dark text-parchment shadow-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <Link to="/dashboard" className="min-w-0 font-heading">
-            <span className="block truncate text-xl font-bold">{user?.guild.name ?? 'Guild Hall'}</span>
+            <span className="block truncate text-xl font-bold tracking-wider">{user?.guild.name ?? 'Guild Hall'}</span>
             {user && (
-              <span className="hidden truncate text-xs text-parchment/80 sm:block">
+              <span className="hidden truncate font-sans text-xs text-parchment/80 sm:block">
                 Guild master: {user.guildMaster.displayName}
               </span>
             )}
@@ -66,7 +68,7 @@ export default function AppLayout() {
               type="button"
               onClick={leave}
               disabled={logout.isPending}
-              className="shrink-0 rounded border border-parchment/60 px-3 py-1.5 text-sm hover:bg-parchment hover:text-leather disabled:opacity-60"
+              className="shrink-0 rounded-[3px] border border-gilt/70 px-3 py-1.5 text-sm hover:bg-parchment hover:text-leather disabled:opacity-60"
             >
               {logout.isPending ? (
                 'Leaving…'

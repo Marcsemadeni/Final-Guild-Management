@@ -9,6 +9,7 @@ import { useDashboard } from '../hooks/useDashboard'
 import { formatPercent, groupRiskText } from '../lib/format'
 import type { DashboardResponse } from '../types'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 
 // docs/features/dashboard.md: the most urgent information goes at the top.
 // Then the three charts (Recharts, in src/components/charts/).
@@ -18,7 +19,7 @@ export default function DashboardPage() {
   return (
     <section>
       <PageTitle title="Dashboard" />
-      <h1 className="text-3xl font-bold text-leather">Dashboard</h1>
+      <PageHeading>Dashboard</PageHeading>
       <p className="mt-1 text-ink-muted">Guild-wide overview.</p>
 
       {dashboard.isPending ? (

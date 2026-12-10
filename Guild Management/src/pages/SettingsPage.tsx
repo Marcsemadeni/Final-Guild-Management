@@ -9,6 +9,7 @@ import { useSaveSettings, useSettings } from '../hooks/useSettings'
 import { applyServerErrors, errorMessage } from '../lib/formErrors'
 import type { Thresholds } from '../types'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 
 const DEFAULTS: Thresholds = { scoreThreshold: 60, completionThreshold: 50 }
 
@@ -44,7 +45,7 @@ export default function SettingsPage() {
   return (
     <section>
       <PageTitle title="Settings" />
-      <h1 className="text-3xl font-bold text-leather">Settings</h1>
+      <PageHeading>Settings</PageHeading>
       <p className="mt-1 text-ink-muted">How your guild is run.</p>
 
       <div className="mt-6 max-w-xl rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">

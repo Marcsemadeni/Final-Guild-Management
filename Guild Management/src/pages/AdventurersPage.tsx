@@ -3,6 +3,7 @@ import AdventurerFormDialog from '../components/AdventurerForm'
 import AdventurerTable from '../components/AdventurerTable'
 import FilterBar from '../components/FilterBar'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useAdventurers } from '../hooks/useAdventurers'
@@ -74,7 +75,7 @@ export default function AdventurersPage() {
       <PageTitle title="All Adventurers" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-leather">All Adventurers</h1>
+          <PageHeading>All Adventurers</PageHeading>
           <p className="mt-1 text-ink-muted" aria-live="polite">
             {count === undefined
               ? 'Everyone in the guild, across all groups.'
