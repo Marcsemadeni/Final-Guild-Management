@@ -5,6 +5,7 @@ import { z } from 'zod'
 import AuthCard from '../components/AuthCard'
 import Button from '../components/ui/Button'
 import FormField, { inputClass } from '../components/ui/FormField'
+import PasswordInput from '../components/ui/PasswordInput'
 import { useLogin } from '../hooks/useAuthMutations'
 import { applyServerErrors, errorMessage } from '../lib/formErrors'
 
@@ -70,11 +71,9 @@ export default function LoginPage() {
         </FormField>
 
         <FormField label="Password" htmlFor="login-password" error={errors.password?.message}>
-          <input
+          <PasswordInput
             id="login-password"
-            type="password"
             autoComplete="current-password"
-            className={inputClass}
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? 'login-password-error' : undefined}
             {...register('password')}

@@ -49,11 +49,11 @@ export default function Modal({ open, title, onClose, children }: ModalProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose() // backdrop click
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg bg-parchment p-0 text-ink shadow-xl backdrop:bg-ink/60"
+      className="card m-auto w-[calc(100%-2rem)] max-w-lg p-0 text-ink backdrop:bg-ink/60"
     >
       {open && (
         <div className="p-6">
-          <div className="mb-4 flex items-start justify-between gap-4">
+          <div className="gilt-rule mb-4 flex items-start justify-between gap-4 pb-3">
             <h2 id={titleId} className="text-2xl font-bold text-leather">
               {title}
             </h2>

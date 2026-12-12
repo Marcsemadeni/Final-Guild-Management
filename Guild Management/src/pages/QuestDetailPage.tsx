@@ -68,13 +68,13 @@ export default function QuestDetailPage() {
 
       <div
         className={[
-          'mt-3 rounded-lg bg-white/60 p-5 shadow-sm',
-          epic ? 'border-2 border-epic-gold' : 'border border-parchment-dark',
+          'mt-3 p-5',
+          epic ? 'card-epic' : 'card',
         ].join(' ')}
       >
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold text-leather">{q.title}</h1>
+            <h1 className="min-w-0 text-3xl font-bold wrap-anywhere text-leather">{q.title}</h1>
             <div className="mt-2">
               <QuestBadges quest={q} />
             </div>
@@ -93,12 +93,12 @@ export default function QuestDetailPage() {
           </div>
         </div>
 
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-parchment-dark pt-4 sm:grid-cols-4">
+        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-frame-inner pt-4 sm:grid-cols-4">
           <div>
-            <dt className="text-xs text-ink-muted">Assigned group</dt>
+            <dt className="text-xs tracking-wide text-ink-muted uppercase">Assigned group</dt>
             <dd className="mt-0.5">
               {q.group ? (
-                <Link to={`/groups/${q.group.id}`} className="inline-flex items-center gap-1.5 font-medium text-leather hover:underline">
+                <Link to={`/groups/${q.group.id}`} className="inline-flex items-center gap-1.5 font-medium wrap-anywhere text-leather hover:underline">
                   <span className="size-2.5 rounded-full" style={{ backgroundColor: q.group.bannerColor }} aria-hidden="true" />
                   {q.group.name}
                 </Link>
@@ -108,20 +108,20 @@ export default function QuestDetailPage() {
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-ink-muted">Difficulty</dt>
+            <dt className="text-xs tracking-wide text-ink-muted uppercase">Difficulty</dt>
             <dd className="mt-0.5">
               <DifficultyBadge difficulty={q.difficulty} />
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-ink-muted">Due</dt>
+            <dt className="text-xs tracking-wide text-ink-muted uppercase">Due</dt>
             <dd className={`mt-0.5 font-medium ${q.isOverdue ? 'text-at-risk' : ''}`}>
               {formatDueDate(q.dueDate)}
               {q.isOverdue && <span className="sr-only"> (overdue)</span>}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-ink-muted">Type</dt>
+            <dt className="text-xs tracking-wide text-ink-muted uppercase">Type</dt>
             <dd className="mt-0.5 font-medium">{epic ? '★ Epic' : 'Ordinary'}</dd>
           </div>
         </dl>
@@ -168,7 +168,7 @@ function StageChecklist({ quest }: { quest: QuestResponse }) {
     )
 
   return (
-    <div className="mt-6 rounded-lg border-2 border-epic-gold bg-white/60 p-5 shadow-sm">
+    <div className="card-epic mt-6 p-5">
       <h2 className="text-2xl font-bold text-leather">Stages</h2>
       <div className="mt-3 max-w-md">
         <ProgressBar
@@ -203,7 +203,7 @@ function StageChecklist({ quest }: { quest: QuestResponse }) {
 function QuestResults({ quest, onRecord }: { quest: QuestResponse; onRecord: () => void }) {
   const ended = quest.status === 'Completed' || quest.status === 'Failed'
   return (
-    <div className="mt-6 rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">
+    <div className="mt-6 card p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-2xl font-bold text-leather">Results</h2>
         {ended && quest.completedAt && (
@@ -224,7 +224,7 @@ function QuestResults({ quest, onRecord }: { quest: QuestResponse; onRecord: () 
         <table className="mt-3 w-full text-left text-sm">
           <caption className="sr-only">Ratings for {quest.title}</caption>
           <thead>
-            <tr className="border-b border-parchment-dark text-xs text-ink-muted">
+            <tr className="border-b border-frame text-xs tracking-wider text-ink-muted uppercase">
               <th scope="col" className="py-2 font-medium">Adventurer</th>
               <th scope="col" className="hidden py-2 font-medium sm:table-cell">Class</th>
               <th scope="col" className="py-2 text-right font-medium">Rating</th>
@@ -232,7 +232,7 @@ function QuestResults({ quest, onRecord }: { quest: QuestResponse; onRecord: () 
           </thead>
           <tbody>
             {quest.results.map((result) => (
-              <tr key={result.adventurerId} className="border-b border-parchment-dark/60 last:border-0">
+              <tr key={result.adventurerId} className="border-b border-frame-inner last:border-0">
                 <td className="py-2">
                   <Link to={`/adventurers/${result.adventurerId}`} className="font-medium text-leather hover:underline">
                     {result.name}

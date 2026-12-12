@@ -19,10 +19,10 @@ export default function ProgressBar({ value, label, caption, tone = 'default' }:
         aria-valuemax={100}
         aria-valuenow={clamped}
         aria-valuetext={caption ? `${clamped}%, ${caption}` : `${clamped}%`}
-        className="h-2.5 overflow-hidden rounded-full bg-parchment-dark"
+        className="h-2.5 overflow-hidden rounded-full bg-frame-inner"
       >
         <div
-          className={`h-full rounded-full transition-[width] duration-300 ${tone === 'epic' ? 'bg-epic-gold' : 'bg-leather'}`}
+          className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${tone === 'epic' ? 'bg-linear-to-r from-gilt to-gilt-light' : 'bg-leather'}`}
           style={{ width: `${clamped}%` }}
         />
       </div>

@@ -9,6 +9,7 @@ import { useDashboard } from '../hooks/useDashboard'
 import { formatPercent, groupRiskText } from '../lib/format'
 import type { DashboardResponse } from '../types'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 
 // docs/features/dashboard.md: the most urgent information goes at the top.
 // Then the three charts (Recharts, in src/components/charts/).
@@ -18,7 +19,7 @@ export default function DashboardPage() {
   return (
     <section>
       <PageTitle title="Dashboard" />
-      <h1 className="text-3xl font-bold text-leather">Dashboard</h1>
+      <PageHeading>Dashboard</PageHeading>
       <p className="mt-1 text-ink-muted">Guild-wide overview.</p>
 
       {dashboard.isPending ? (
@@ -86,7 +87,7 @@ function AtRiskPanel({
   return (
     <div
       id="at-risk"
-      className={`mt-6 scroll-mt-4 rounded-lg border bg-white/60 p-5 shadow-sm ${empty ? 'border-parchment-dark' : 'border-at-risk/50'}`}
+      className={`mt-6 scroll-mt-4 p-5 ${empty ? 'card' : 'card-risk'}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-2xl font-bold text-leather">At Risk</h2>
@@ -116,7 +117,7 @@ function AtRiskPanel({
             {atRisk.adventurers.length === 0 ? (
               <p className="text-sm text-ink-muted">No adventurers are at risk.</p>
             ) : (
-              <ul className="divide-y divide-parchment-dark rounded border border-parchment-dark">
+              <ul className="divide-y divide-frame-inner rounded-[3px] border border-frame-inner">
                 {atRisk.adventurers.map((a) => (
                   <li key={a.id}>
                     <Link
@@ -146,7 +147,7 @@ function AtRiskPanel({
             {atRisk.groups.length === 0 ? (
               <p className="text-sm text-ink-muted">No groups are at risk.</p>
             ) : (
-              <ul className="divide-y divide-parchment-dark rounded border border-parchment-dark">
+              <ul className="divide-y divide-frame-inner rounded-[3px] border border-frame-inner">
                 {atRisk.groups.map((g) => (
                   <li key={g.id}>
                     <Link

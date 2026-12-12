@@ -2,18 +2,19 @@ import { Link } from 'react-router'
 import { formatPercent, groupRiskText } from '../lib/format'
 import type { GroupResponse } from '../types'
 import AtRiskBadge from './ui/AtRiskBadge'
+import Pennant from './ui/Pennant'
 
 /** One group on the Groups grid. All numbers are calculated by the backend. */
 export default function GroupCard({ group }: { group: GroupResponse }) {
   return (
     <Link
       to={`/groups/${group.id}`}
-      className="group block overflow-hidden rounded-lg border border-parchment-dark bg-white/60 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="card group relative block transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
-      <div className="h-3" style={{ backgroundColor: group.bannerColor }} aria-hidden="true" />
+      <Pennant color={group.bannerColor} />
       <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-xl font-bold text-leather group-hover:underline">{group.name}</h2>
+        <div className="flex items-start justify-between gap-2 pr-8">
+          <h2 className="min-w-0 text-xl font-bold wrap-anywhere text-leather group-hover:underline">{group.name}</h2>
           {group.isAtRisk && <AtRiskBadge reason={groupRiskText(group.atRiskReasons)} />}
         </div>
         {group.description && <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{group.description}</p>}
@@ -43,8 +44,8 @@ export default function GroupCard({ group }: { group: GroupResponse }) {
 
 function Stat({ label, value, title }: { label: string; value: string; title?: string }) {
   return (
-    <div className="rounded bg-parchment/70 px-2 py-2" title={title}>
-      <dt className="text-xs text-ink-muted">{label}</dt>
+    <div className="rounded-[3px] bg-parchment-dark/40 px-2 py-2" title={title}>
+      <dt className="text-[0.6875rem] tracking-normal text-ink-muted uppercase">{label}</dt>
       <dd className="text-xl font-bold text-ink">{value}</dd>
     </div>
   )

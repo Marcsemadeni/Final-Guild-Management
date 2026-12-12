@@ -12,10 +12,24 @@
 
 ## Visual style
 
-- A simple fantasy-inspired look that keeps data easy to read.
-- **Headings:** decorative serif font. **Body, tables, numbers:** clean sans-serif.
-- Palette: a small set of warm, **parchment-like tones**, **gold accents** for epic quests,
-  and each group's **banner color** on its cards and in charts.
+- **"Illuminated Ledger"**: a fantasy manuscript look that keeps data easy to read
+  (design: [illuminated-ledger spec](superpowers/specs/2026-12-09-illuminated-ledger-design.md)).
+- **Fonts** (self-hosted with `@fontsource`, imported in `main.tsx`): **Cinzel** for h1–h3,
+  the brand and nav links. **Inter** for everything else: body, tables, numbers, badges,
+  and small uppercase labels (Cinzel is all-caps and hard to read at small sizes).
+- Palette: warm **parchment tones** on a soft radial page gradient, a **leather** header
+  with a **gilt** double rule, **gold accents** for epic quests, and each group's
+  **banner color** as a hanging pennant on its cards (`Pennant`) and in charts.
+- **Shared surfaces:** use these `@utility` classes from `src/index.css`, never hand-built
+  card classes:
+  - `card`: framed parchment card with a double hairline
+  - `card-epic`: gold frame and glow, for epic quests
+  - `card-risk`: a red left edge, for at-risk surfaces
+  - `gilt-rule`: a gold double rule, under the header and dialog titles
+- **Page titles:** standalone pages use `<PageHeading>` (the h1 plus an `aria-hidden` ❦ ✦ ❦
+  flourish). Detail pages keep their h1 inside the framed header card with no flourish.
+- **Contrast check:** `npm run check:contrast` verifies every text/background token pair
+  meets 4.5:1. Add a pair there whenever you add a token used for text.
 - **Colors and fonts are CSS variables from the start**, wired into the Tailwind config
   (e.g. `bg-parchment`, `text-epic-gold`). Never hard-code them in components. This keeps
   styling consistent and makes [theming](features/theming.md) a matter of swapping values.

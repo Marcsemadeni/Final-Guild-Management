@@ -9,6 +9,7 @@ import { useQuests } from '../hooks/useQuests'
 import { useUrlFilters } from '../hooks/useUrlFilters'
 import { QUEST_STATUSES, QUEST_TYPES, type QuestFilters, type QuestStatus, type QuestType } from '../types'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 
 const tabLabels: Record<QuestType, string> = { Ordinary: 'Ordinary Quests', Epic: 'Epic Quests' }
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -66,7 +67,7 @@ export default function QuestBoardPage() {
       <PageTitle title="Quest Board" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-leather">Quest Board</h1>
+          <PageHeading>Quest Board</PageHeading>
           <p className="mt-1 text-ink-muted">Every contract your guild has taken on.</p>
         </div>
         {postButton}

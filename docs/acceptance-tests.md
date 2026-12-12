@@ -30,3 +30,7 @@ Numbers match the original proposal (Part 2).
 - [x] AT-10 (verified in the UI)
 
 Also run through all four flows in [workflows.md](workflows.md).
+
+- [x] Workflows 1–4 (verified in the UI on a new guild, including each listed problem case:
+      rating validation, edit results, recruit validation and discard prompt, epic needs a stage,
+      unchecking a stage, threshold validation, no-match filter with Clear Filters)

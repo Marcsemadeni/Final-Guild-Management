@@ -215,7 +215,7 @@ function RecordResultsFields({
           Uncheck anyone who didn't take part. {quest.type === 'Epic' && 'Epic ratings count double toward scores.'}
         </p>
 
-        <ul className="divide-y divide-parchment-dark rounded border border-parchment-dark bg-white/50">
+        <ul className="divide-y divide-frame-inner rounded-[3px] border border-frame-inner bg-parchment-light">
           {rows.fields.map((field, index) => {
             const participant = participants[index]
             const included = watchedRows?.[index]?.included ?? true

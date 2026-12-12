@@ -44,7 +44,7 @@ export default function GroupTrendPanel({ charts, scoreThreshold }: GroupTrendPa
               id={selectId}
               value={groupId}
               onChange={(e) => setPicked(e.target.value)}
-              className="rounded border border-parchment-dark bg-white px-2 py-1 text-ink"
+              className="rounded-[3px] border border-frame bg-parchment-light px-2 py-1 text-ink"
             >
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>

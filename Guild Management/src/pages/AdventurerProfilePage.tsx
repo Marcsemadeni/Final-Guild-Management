@@ -69,11 +69,11 @@ export default function AdventurerProfilePage() {
         ← Back
       </Link>
 
-      <div className="mt-3 rounded-lg border border-parchment-dark bg-white/60 p-5 shadow-sm">
+      <div className="mt-3 card p-5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-bold text-leather">{a.name}</h1>
+              <h1 className="min-w-0 text-3xl font-bold wrap-anywhere text-leather">{a.name}</h1>
               <StatusBadge status={a.status} />
               {a.isAtRisk && <AtRiskBadge reason={ADVENTURER_RISK_TEXT} />}
             </div>
@@ -94,7 +94,7 @@ export default function AdventurerProfilePage() {
         <dl className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Detail label="Group">
             {a.group ? (
-              <Link to={`/groups/${a.group.id}`} className="inline-flex items-center gap-2 text-leather hover:underline">
+              <Link to={`/groups/${a.group.id}`} className="inline-flex items-center gap-2 wrap-anywhere text-leather hover:underline">
                 <span className="size-2.5 rounded-full" style={{ backgroundColor: a.group.bannerColor }} aria-hidden="true" />
                 {a.group.name}
               </Link>
@@ -154,8 +154,8 @@ export default function AdventurerProfilePage() {
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs text-ink-muted">{label}</dt>
+    <div className="min-w-0">
+      <dt className="text-xs tracking-wide text-ink-muted uppercase">{label}</dt>
       <dd className="mt-0.5 font-medium">{children}</dd>
     </div>
   )
@@ -243,7 +243,7 @@ function QuestHistory({ adventurer }: { adventurer: AdventurerDetailResponse }) 
   }
   return (
     <div>
-      <ul className="divide-y divide-parchment-dark rounded-lg border border-parchment-dark bg-white/60 shadow-sm">
+      <ul className="divide-y divide-frame-inner card">
         {adventurer.questHistory.map((entry) => (
           <li key={entry.questId} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">

@@ -5,6 +5,7 @@ import { z } from 'zod'
 import AuthCard from '../components/AuthCard'
 import Button from '../components/ui/Button'
 import FormField, { inputClass } from '../components/ui/FormField'
+import PasswordInput from '../components/ui/PasswordInput'
 import { useRegister } from '../hooks/useAuthMutations'
 import { ApiError } from '../lib/api'
 import { applyServerErrors, errorMessage } from '../lib/formErrors'
@@ -88,15 +89,25 @@ export default function RegisterPage() {
           const error = errors[field.name]?.message
           return (
             <FormField key={field.name} label={field.label} htmlFor={id} error={error} hint={field.hint}>
-              <input
-                id={id}
-                type={field.type}
-                autoComplete={field.autoComplete}
-                className={inputClass}
-                aria-invalid={!!error}
-                aria-describedby={error ? `${id}-error` : undefined}
-                {...register(field.name)}
-              />
+              {field.type === 'password' ? (
+                <PasswordInput
+                  id={id}
+                  autoComplete={field.autoComplete}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? `${id}-error` : undefined}
+                  {...register(field.name)}
+                />
+              ) : (
+                <input
+                  id={id}
+                  type={field.type}
+                  autoComplete={field.autoComplete}
+                  className={inputClass}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? `${id}-error` : undefined}
+                  {...register(field.name)}
+                />
+              )}
             </FormField>
           )
         })}

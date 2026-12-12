@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import PageTitle from './PageTitle'
+import PageHeading from './PageHeading'
 
 interface AuthCardProps {
   /** Browser tab title, e.g. "Log In" */
@@ -17,11 +18,11 @@ export default function AuthCard({ documentTitle, title, subtitle, error, childr
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <PageTitle title={documentTitle} />
-      <div className="w-full max-w-sm rounded-lg border-2 border-leather/40 bg-white/60 p-6 shadow-lg sm:p-8">
+      <div className="card w-full max-w-sm p-6 sm:p-8">
         <p className="text-center text-3xl" aria-hidden="true">
           🛡️
         </p>
-        <h1 className="mt-2 text-center text-3xl font-bold text-leather">{title}</h1>
+        <PageHeading className="mt-2 text-3xl" align="center">{title}</PageHeading>
         <p className="mt-1 text-center text-ink-muted">{subtitle}</p>
 
         {error && (

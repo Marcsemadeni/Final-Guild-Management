@@ -29,7 +29,7 @@ export default function FilterBar({ filters, onClear }: FilterBarProps) {
     <div
       role="search"
       aria-label="Filters"
-      className="flex flex-col gap-3 rounded-lg border border-parchment-dark bg-white/60 p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-end"
+      className="flex flex-col gap-3 card p-4 sm:flex-row sm:flex-wrap sm:items-end"
     >
       {filters.map((filter) => (
         <div key={filter.id} className="sm:w-56">

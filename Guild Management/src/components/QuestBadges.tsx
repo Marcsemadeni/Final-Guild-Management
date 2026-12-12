@@ -22,11 +22,11 @@ export function QuestStatusBadge({ status }: { status: QuestStatus }) {
 }
 
 export function DifficultyBadge({ difficulty }: { difficulty: QuestDifficulty }) {
-  return <span className={`${badge} border bg-white/50 ${difficultyStyles[difficulty]}`}>{difficulty}</span>
+  return <span className={`${badge} border bg-parchment-light ${difficultyStyles[difficulty]}`}>{difficulty}</span>
 }
 
 export function EpicBadge() {
-  return <span className={`${badge} bg-epic-gold text-ink`}>★ Epic</span>
+  return <span className={`${badge} bg-linear-to-b from-gilt-light to-gilt text-ink`}>★ Epic</span>
 }
 
 export function OverdueBadge() {

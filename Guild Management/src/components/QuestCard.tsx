@@ -18,12 +18,12 @@ export default function QuestCard({ quest, headingLevel: Heading = 'h3' }: Quest
     <Link
       to={`/quests/${quest.id}`}
       className={[
-        'flex h-full flex-col gap-3 rounded-lg bg-white/60 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0',
-        epic ? 'border-2 border-epic-gold' : 'border border-parchment-dark',
+        'flex h-full flex-col gap-3 p-4 transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-leather motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+        epic ? 'card-epic' : 'card',
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <Heading className="text-lg leading-snug font-bold text-leather">{quest.title}</Heading>
+        <Heading className="min-w-0 text-lg leading-snug font-bold wrap-anywhere text-leather">{quest.title}</Heading>
         <DifficultyBadge difficulty={quest.difficulty} />
       </div>
 
@@ -31,7 +31,7 @@ export default function QuestCard({ quest, headingLevel: Heading = 'h3' }: Quest
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div>
-          <dt className="text-xs text-ink-muted">Group</dt>
+          <dt className="text-xs tracking-wide text-ink-muted uppercase">Group</dt>
           <dd className="flex items-center gap-1.5 truncate">
             {quest.group ? (
               <>
@@ -48,7 +48,7 @@ export default function QuestCard({ quest, headingLevel: Heading = 'h3' }: Quest
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-ink-muted">Due</dt>
+          <dt className="text-xs tracking-wide text-ink-muted uppercase">Due</dt>
           <dd className={quest.isOverdue ? 'font-semibold text-at-risk' : undefined}>{formatDueDate(quest.dueDate)}</dd>
         </div>
       </dl>

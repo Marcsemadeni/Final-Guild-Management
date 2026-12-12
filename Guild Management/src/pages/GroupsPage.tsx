@@ -5,6 +5,7 @@ import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States'
 import { useGroups } from '../hooks/useGroups'
 import PageTitle from '../components/PageTitle'
+import PageHeading from '../components/PageHeading'
 
 export default function GroupsPage() {
   const groups = useGroups()
@@ -17,7 +18,7 @@ export default function GroupsPage() {
       <PageTitle title="Groups" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-leather">Groups</h1>
+          <PageHeading>Groups</PageHeading>
           <p className="mt-1 text-ink-muted">Your guild's adventuring parties.</p>
         </div>
         {formButton}
